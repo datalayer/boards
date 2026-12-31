@@ -172,8 +172,14 @@ jobs:
         run: |
           set -euo pipefail
           python -m pip install --upgrade pip build
+          # What draws a board in a conversation (`board_show`): built before the
+          # package is installed and packed, so both carry it, and its tests are required.
+          npm install --no-audit --no-fund
+          npm run build:view
+          test -f datalayer_boards/view/view.js
+          test -f datalayer_boards/view/view.css
           python -m pip install -e ".[test]"
-          python -m pytest tests -q
+          DATALAYER_BOARDS_VIEW_BUILT=1 python -m pytest tests -q
       - name: Build the reactor beside this repository
         working-directory: reactor
         run: |
@@ -202,7 +208,8 @@ jobs:
           names = zipfile.ZipFile(glob.glob("dist-py/*.whl")[0]).namelist()
           assert any(n.endswith("apps/boards/index.html") for n in names), "the wheel lacks the interface"
           assert any(n.endswith("extensions/boards/remoteEntry.js") for n in names), "the wheel lacks the container"
-          print("the wheel carries the interface and the container")
+          assert "datalayer_boards/view/view.js" in names and "datalayer_boards/view/view.css" in names, "the wheel lacks the conversation view"
+          print("the wheel carries the interface, the container and the conversation view")
           PY
       - uses: actions/upload-artifact@v4
         with:

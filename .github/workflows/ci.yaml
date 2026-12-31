@@ -70,6 +70,11 @@ jobs:
       - name: Test
         working-directory: boards
         run: npm test
+      - name: The conversation view (the page of board_show)
+        working-directory: boards
+        run: |
+          npm run build:view
+          test -f datalayer_boards/view/view.js
       - name: Build the interface and the container (share/)
         if: github.event_name == 'workflow_dispatch' && inputs.interface
         working-directory: boards

@@ -7,8 +7,9 @@
 The wheel carries two things besides the Python package: the standalone
 interface (``share/datalayer/reactor/apps/boards``) and the Module Federation
 container that lets any Reactor host load the boards plugin
-(``share/datalayer/reactor/extensions/boards``). Both are ``npm`` builds, and
-a wheel without them is a server with no face — so ``hatch build`` runs them
+(``share/datalayer/reactor/extensions/boards``), and what draws a board in a
+conversation (``datalayer_boards/view``, the page of ``board_show``). All are
+``npm`` builds, and a wheel without them is a server with no face — so ``hatch build`` runs them
 when they are missing, and only then: a checkout that ran ``make build`` first,
 or a CI job that built the JavaScript in a step of its own, is not made to do
 it twice. Set ``DATALAYER_BOARDS_SKIP_JS=1`` to build the wheel without either
@@ -27,6 +28,9 @@ from hatchling.builders.hooks.plugin.interface import BuildHookInterface
 ROOT = Path(__file__).parent
 APP = ROOT / "share" / "datalayer" / "reactor" / "apps" / "boards" / "index.html"
 CONTAINER = ROOT / "share" / "datalayer" / "reactor" / "extensions" / "boards" / "remoteEntry.js"
+# What draws a board in a conversation (`board_show`, MCP Apps): the toolset refuses to load without it.
+VIEW = ROOT / "datalayer_boards" / "view" / "view.js"
+HALVES = (("interface", APP), ("container", CONTAINER), ("conversation view", VIEW))
 
 
 class JavaScriptBuildHook(BuildHookInterface):
@@ -38,13 +42,13 @@ class JavaScriptBuildHook(BuildHookInterface):
         # not by pip. Only a real wheel must carry the built halves.
         if version == "editable" or os.environ.get("DATALAYER_BOARDS_SKIP_JS"):
             return
-        missing = [name for name, marker in (("interface", APP), ("container", CONTAINER)) if not marker.is_file()]
+        missing = [name for name, marker in HALVES if not marker.is_file()]
         if not missing:
             return
         npm = shutil.which("npm")
         if npm is None:
             raise RuntimeError(
-                f"The wheel needs the built {' and '.join(missing)} under share/, and npm is not "
+                f"The wheel needs the built {' and '.join(missing)}, and npm is not "
                 "on PATH to build them. Run `make build` first, or set DATALAYER_BOARDS_SKIP_JS=1."
             )
         workspace = ROOT.parent.parent.parent / "node_modules"
@@ -56,8 +60,8 @@ class JavaScriptBuildHook(BuildHookInterface):
         if not (ROOT / "app" / "node_modules").is_dir():
             self.app.display_info("Installing app's dependencies ...")
             subprocess.run([npm, "install", "--no-audit", "--no-fund"], cwd=ROOT / "app", check=True)
-        self.app.display_info(f"Building the {' and '.join(missing)} into share/ ...")
+        self.app.display_info(f"Building the {' and '.join(missing)} ...")
         subprocess.run([npm, "run", "build:all"], cwd=ROOT, check=True)
-        for name, marker in (("interface", APP), ("container", CONTAINER)):
+        for name, marker in HALVES:
             if not marker.is_file():
                 raise RuntimeError(f"The {name} build finished but {marker} is not there.")

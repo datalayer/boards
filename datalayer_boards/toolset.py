@@ -15,6 +15,7 @@ from __future__ import annotations
 from typing import Annotated, Any, Dict, List, Optional, Sequence, Union
 
 from loro_sync.mcp import KindExtension, RoomSession, discover_rooms, page
+from mcp.types import CallToolResult
 from pydantic import Field
 from reactor_mcp_server import ToolSpec
 
@@ -29,6 +30,12 @@ Position = Annotated[
     Optional[Union[int, str]],
     Field(description="Where in the column: `top`, `bottom`, or a number counted from 1."),
 ]
+# What a page holds of a board shown in a conversation (`board_show`): the
+# cards of a column, and the characters of a card's description on the board.
+SHOWN_CARDS = 50
+SHOWN_CARDS_MAX = 200
+SHOWN_EXCERPT = 240
+
 Labels = Annotated[List[str], Field(description="Short texts, all of them: the list replaces the one there. An empty list removes them.")]
 
 
@@ -52,6 +59,23 @@ def _row(card: Dict[str, Any], column: str) -> Dict[str, Any]:
     return row
 
 
+def _shown_card(card: Dict[str, Any]) -> Dict[str, Any]:
+    """A card on the board the page draws: its texts, and how many comments it has."""
+    shown: Dict[str, Any] = {"id": card["id"], "title": card["title"]}
+    description = card.get("description") or ""
+    if description:
+        shown["excerpt"] = description[:SHOWN_EXCERPT]
+        if len(description) > SHOWN_EXCERPT:
+            shown["more"] = True
+    if card.get("tags"):
+        shown["tags"] = card["tags"]
+    if card.get("assignees"):
+        shown["assignees"] = card["assignees"]
+    if card.get("comments"):
+        shown["comments"] = len(card["comments"])
+    return shown
+
+
 def _columns(spec: Dict[str, Any]) -> List[Dict[str, Any]]:
     counts: Dict[str, int] = {}
     for card in spec["cards"]:
@@ -67,12 +91,15 @@ class BoardsExtension(KindExtension):
     model = BoardModel
     where = "the card they have open"
     seeds = True
+    # What draws a board in a conversation (`board_show`): datalayer_boards/view/, built by `npm run build:view`.
+    view = "datalayer_boards"
     description = "Read and edit a board with the people who have it open."
     instructions = (
         "A board is columns, left to right, each holding cards, top to bottom. Read the board with board_read "
         "before editing. A column is named by its name, a card by its id (board_read gives both). Move a card "
         "with board_move_card, or one column over with board_move_card_right and board_move_card_left. Every "
-        "edit is seen at once by everybody who has the board open."
+        "edit is seen at once by everybody who has the board open. board_show draws the board in the "
+        "conversation, for the person: call it when they ask to see the board, not to read it yourself."
     )
 
     def tools(self) -> Sequence[ToolSpec]:
@@ -126,6 +153,58 @@ class BoardsExtension(KindExtension):
             """
             async with self.read(room_id) as session:
                 return ops.card_details(_model(session).to_dict(), card)
+
+        async def show(
+            room_id: RoomId,
+            card: Annotated[
+                Optional[str],
+                Field(description="A card to show open, with its description and comments: its id. The board alone when left out."),
+            ] = None,
+            max_cards: Annotated[
+                int, Field(description="How many cards of each column the page holds.", ge=1, le=SHOWN_CARDS_MAX)
+            ] = SHOWN_CARDS,
+        ) -> CallToolResult:
+            """Show a board to the person, drawn in the conversation as its columns and cards.
+
+            For the person, where the conversation draws pages (MCP Apps).
+            To read the board yourself, use board_read. The page holds the
+            columns left to right with the first cards of each, opens a card
+            (its description, its comments) and reads the board again by
+            itself. Nothing is moved or edited there.
+
+            Returns a sentence saying what is shown; the page is handed the
+            board's `title` and `description`, its `columns` (`id`, `name`,
+            `total`, their `cards`: `id`, `title`, an `excerpt`, `tags`,
+            `assignees`, how many `comments`), `total`, and the `card` shown
+            open when one is asked.
+            """
+            async with self.read(room_id) as session:
+                spec = _model(session).to_dict()
+                shown: Dict[str, Any] = {"title": spec["board"]["title"]}
+                if spec["board"].get("description"):
+                    shown["description"] = spec["board"]["description"]
+                shown["columns"] = []
+                for column in spec["columns"]:
+                    cards = ops.cards_of(spec, column["id"])
+                    shown["columns"].append(
+                        {
+                            "id": column["id"],
+                            "name": column["name"],
+                            "total": len(cards),
+                            "cards": [_shown_card(each) for each in cards[:max_cards]],
+                        }
+                    )
+                shown["total"] = len(spec["cards"])
+                said = (
+                    f"The board {spec['board']['title']!r} is shown to the person: "
+                    f"{len(spec['columns'])} columns, {len(spec['cards'])} cards."
+                )
+                query: Dict[str, Any] = {"room_id": room_id, "max_cards": max_cards}
+                if card is not None:
+                    shown["card"] = ops.card_details(spec, card)
+                    query["card"] = shown["card"]["id"]
+                    said = f"The card {shown['card']['title']!r} of the board {spec['board']['title']!r} is shown to the person."
+                return self.shown(said, shown, query)
 
         async def update(
             room_id: RoomId,
@@ -329,6 +408,7 @@ class BoardsExtension(KindExtension):
         return [
             self.spec("read", read, "Read Board", read_only=True),
             self.spec("read_card", read_card, "Read Card", read_only=True),
+            self.show_spec(show, "Show Board"),
             self.spec("update", update, "Update Board", destructive=True, idempotent=True),
             self.spec("create_card", create_card, "Create Card"),
             self.spec("update_card", update_card, "Update Card", destructive=True, idempotent=True),

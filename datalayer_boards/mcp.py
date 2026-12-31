@@ -35,6 +35,7 @@ from reactor_mcp_server import (
     files_tool_note,
     include_local_mcp_server,
 )
+from reactor_mcp_server.extensions import apps
 
 from .__version__ import __version__
 from .rooms import BOARD_KIND, SYNC_PREFIX, BoardRooms
@@ -121,8 +122,9 @@ def include_mcp_server(app: Any, root: Path, rooms: BoardRooms | None = None, or
     With the server's ``rooms`` and its ``origin`` (``http://127.0.0.1:8798``),
     the ``boards`` toolset is served too, for whoever asks for it.
     """
-    extensions: list[McpExtension] = [FilesExtension(root), BoardsFilesNote()]
+    extensions: list[Any] = [FilesExtension(root), BoardsFilesNote()]
     if rooms is not None and origin:
-        extensions.append(BoardsExtension(local_rooms(rooms, origin)))
+        # `apps`: what serves the page of board_show to a host of MCP Apps.
+        extensions.extend([BoardsExtension(local_rooms(rooms, origin)), apps.extension()])
     host = include_local_mcp_server(app, extensions, name=MCP_SERVER_NAME)
     return describe_local_mcp_server(host)

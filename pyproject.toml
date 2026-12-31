@@ -30,7 +30,7 @@ dependencies = [
   "fastapi>=0.115.0",
   # An open board is edited with others in a room: the room server, and Loro (datalayer_boards.rooms).
   # and the `boards` toolset on it (datalayer_boards.toolset, a loro_sync.mcp.KindExtension).
-  "loro-sync[mcp]>=2.5.0",
+  "loro-sync[mcp]>=2.5.1",
   "loro>=1.21.3,<2",
   "pydantic>=2.8.0",
   "PyYAML>=6.0",
@@ -78,6 +78,8 @@ packages = ["datalayer_boards"]
 artifacts = [
   "share/datalayer/reactor/apps/boards",
   "share/datalayer/reactor/extensions/boards",
+  # What draws a board in a conversation (`board_show`), built by `npm run build:view`.
+  "datalayer_boards/view",
 ]
 
 # The JavaScript halves are built into share/ when the wheel is built and
@@ -116,6 +118,8 @@ exclude = ["app/node_modules", "extension/node_modules", "**/dist"]
 artifacts = [
   "share/datalayer/reactor/apps/boards",
   "share/datalayer/reactor/extensions/boards",
+  # What draws a board in a conversation (`board_show`), built by `npm run build:view`.
+  "datalayer_boards/view",
 ]
 
 [tool.pytest.ini_options]

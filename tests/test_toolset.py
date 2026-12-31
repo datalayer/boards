@@ -20,6 +20,7 @@ from loro_sync.mcp import Caller, DirectLocator, Rooms
 from loro_sync.rooms import serve_websockets
 from mcp.server.mcpserver.exceptions import ToolError
 from reactor_mcp_server import build_host, parse_selection
+from reactor_mcp_server.extensions import apps
 
 from datalayer_boards import BoardModel, load_board
 from datalayer_boards.__version__ import __version__
@@ -51,7 +52,7 @@ class Served:
         self.saved = BOARD
         self.asked = []
         self.rooms = Rooms(locator=DirectLocator(self.url), caller=self.caller, seed=self.seed, open_timeout=3.0)
-        self.extensions = [BoardsExtension(self.rooms)]
+        self.extensions = [BoardsExtension(self.rooms), apps.extension()]
         self.host = build_host(self.extensions, name="toolset-test")
         self.mcp = self.host.build().server
 
@@ -115,14 +116,14 @@ def titles(model: BoardModel) -> list[list]:
 async def test_the_toolset_says_what_it_is(served):
     (toolset,) = served.host.declared_toolsets()
     assert toolset.name == "boards" and toolset.instructions
-    (extension,) = served.extensions
+    extension = served.extensions[0]
     assert extension.manifest().name == "datalayer-boards" and extension.manifest().version == __version__
     tools = await served.mcp.list_tools()
     assert {tool.name for tool in tools} == {
         "board_read", "board_read_card", "board_update", "board_create_card", "board_update_card",
         "board_delete_card", "board_move_card", "board_move_card_right", "board_move_card_left",
         "board_reorder_card", "board_set_tags", "board_add_comment", "board_add_column",
-        "board_rename_column", "board_move_column", "board_delete_column", "board_get_presence",
+        "board_rename_column", "board_move_column", "board_delete_column", "board_get_presence", "board_show",
     }
     for tool in tools:
         assert tool.title and tool.annotations.title == tool.title, tool.name
@@ -135,7 +136,7 @@ async def test_the_toolset_says_what_it_is(served):
             assert argument.get("description"), f"{tool.name}.{name}"
             # No tool takes a path, an address or a token; a comment's author is the caller.
             assert name not in {"path", "url", "token", "author"}, f"{tool.name}.{name}"
-        reads = tool.name.split("_", 1)[1].startswith(("read", "list", "get"))
+        reads = tool.name.split("_", 1)[1].startswith(("read", "list", "get", "show"))
         assert said.read_only_hint is reads, tool.name
 
 
@@ -149,7 +150,7 @@ async def test_a_catalogue_gives_the_toolset_its_list(served):
         return [{"id": "a", "name": "First"}, {"id": "b", "name": "Second"}]
 
     rooms = Rooms(locator=DirectLocator(served.url), caller=served.caller, catalogue=catalogue)
-    host = build_host([BoardsExtension(rooms)], name="listed")
+    host = build_host([BoardsExtension(rooms), apps.extension()], name="listed")
     answer = (await host.build().server.call_tool("board_list", {"limit": 1})).structured_content
     assert answer == {"total": 2, "offset": 0, "boards": [{"id": "a", "name": "First"}]}
     host.stop()
@@ -320,7 +321,7 @@ def test_the_local_server_serves_the_toolset_to_whoever_asks_for_it(tmp_path: Pa
     assert app.state.boards_config["mcp_server"]["toolsets"] == ["files"]
     asked = host.build(parse_selection("boards"))
     assert asked.toolsets == {"files", "boards"}
-    assert {"board_list", "board_read", "board_move_card", "board_get_presence"} <= set(asked.tool_names)
+    assert {"board_list", "board_read", "board_show", "board_move_card", "board_get_presence"} <= set(asked.tool_names)
     # Without the server's address there are no rooms to join: file tools only.
     bare = create_app(with_ui=False, boards_dir=tmp_path / "bare", files_root=tmp_path)
     assert [toolset.name for toolset in bare.state.mcp_host.declared_toolsets()] == ["files"]

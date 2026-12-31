@@ -1,4 +1,5 @@
 node_modules/
+datalayer_boards/view/
 lib/
 dist/
 app/dist/

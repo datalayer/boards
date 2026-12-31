@@ -100,6 +100,14 @@ server writes the `.board` file from the room. The toolset is the entry point
 (`datalayer_boards.toolset`), so any `reactor_mcp_server` host serves it; the
 Datalayer MCP server does, for the boards of a Space.
 
+`board_show` draws the board in the conversation, where the agent's client is
+a host of MCP Apps: the columns with their cards, a card opened with its
+description and comments, a fresh read on *Refresh*. The page
+(`ui://datalayer-boards/view.html`) is one document built by
+`npm run build:view` into `datalayer_boards/view/` and carried by the wheel;
+it fetches nothing, joins no room and writes every text of the board as
+text. Nothing is edited there.
+
 ```bash
 npm install @datalayer/boards
 ```

@@ -8,6 +8,7 @@
 
 ## 1.0.3
 
+- `board_show` draws a board in a conversation, on a host of MCP Apps (the `boards` toolset, on loro-sync 2.5.1). The tool names the page `ui://datalayer-boards/view.html` and answers a sentence and the columns with their cards; the page draws them, opens a card (its description, its comments) and reads the board again, each as one call of the tool asked of the host. Its drawing has no framework and joins no room (`datalayer_boards/view/`, built by `npm run build:view`, carried by the wheel): every text of the board is written as text, nothing is fetched, nothing is moved or edited there. `boards server` serves the page with the toolset.
 - `BoardEditor` and `BoardView` take `actions`: what the host adds at the end of the board's header, its own buttons (Share, Save).
 - `boards server` without a built interface says the folder it looked in (`share/datalayer/reactor/apps/boards`) and the command that fills it (`npm run app:build`).
 
