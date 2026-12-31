@@ -176,6 +176,7 @@ def server(
                 sandbox=code_sandbox,
                 files_root=code_sandbox.root if code_sandbox is not None else Path.cwd(),
                 user_name=name,
+                origin=f"http://{host}:{port}",
             )
             from reactor_mcp_server import local_mcp_line
 

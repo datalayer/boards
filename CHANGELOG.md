@@ -14,6 +14,8 @@ The first release made by a tag: `@datalayer/boards` to npm and `datalayer_board
 - The interface `boards server` serves, the Boards agent beside the board, travels in the wheel, with the container other Reactor hosts load the plugin from.
 - `@datalayer/loro-sync` is an optional peer, 2.5.0 or later: a board that is one person's needs none of it; a host that opens boards in rooms installs it.
 - Example boards (`@datalayer/boards/examples`).
+- The `boards` MCP toolset (`datalayer_boards.toolset`, entry point `datalayer-boards` in `reactor.mcp.extensions`, on loro-sync 2.5.0): `board_read`, `board_read_card`, `board_update`, `board_create_card`, `board_update_card`, `board_delete_card`, `board_move_card`, `board_move_card_right`, `board_move_card_left`, `board_reorder_card`, `board_set_tags`, `board_add_comment`, `board_add_column`, `board_rename_column`, `board_move_column`, `board_delete_column`, with `board_list` and `board_get_presence`. The tools work in the board's room with the people who have it open; a comment is signed with the caller's name. `boards server` serves them on its own rooms at `/mcp?boards`.
+- `BoardModel`: a board changed in place in its Loro document, with the checks and the sentences of `datalayer_boards.ops`. A card or a column moved is one tree move, a comment one element, a description is changed only where it differs.
 
 ## 1.0.1
 

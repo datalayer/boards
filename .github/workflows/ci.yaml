@@ -35,6 +35,8 @@ permissions:
 env:
   # Kept at the release the package floors on (pyproject.toml, package.json).
   REACTOR_REF: v1.5.5
+  # loro-sync 2.5.0, before its release: see the Python job.
+  LORO_SYNC_REF: 6c3281aa5549cb9746ca07af49c485b9f4e2b99b
 
 jobs:
   typescript:
@@ -97,8 +99,12 @@ jobs:
       - name: Install
         # The JavaScript halves are the other job's; an editable install
         # never builds them (hatch_build.py), and the tests do not need them.
+        # loro-sync 2.5.0 (the frame of the `boards` toolset) is taken from
+        # its repository until it is on PyPI: drop that line then. A release
+        # (release.yaml) installs from PyPI only.
         run: |
           python -m pip install --upgrade pip
+          python -m pip install "loro-sync[mcp] @ git+https://github.com/datalayer/loro-sync@${LORO_SYNC_REF}"
           python -m pip install -e ".[test]"
       - name: Test
         run: python -m pytest tests -q

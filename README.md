@@ -88,6 +88,18 @@ an agent beside the board. The agent gets a code sandbox (a Jupyter kernel in
 the folder the command runs in; `--no-sandbox` to leave it out) and an MCP
 server at `/mcp` with the file tools of that folder.
 
+An agent outside the page (a terminal, an editor) asks the same server for
+the `boards` toolset, at `/mcp?boards`: `board_list`, `board_read`,
+`board_read_card`, `board_create_card`, `board_update_card`,
+`board_move_card`, `board_move_card_right`, `board_move_card_left`,
+`board_reorder_card`, `board_set_tags`, `board_add_comment`, the column
+tools and `board_get_presence`. They work in the board's room: what the
+agent changes, the people who have the board open see at once, and the
+server writes the `.board` file from the room. The toolset is the entry point
+`datalayer-boards` of the group `reactor.mcp.extensions`
+(`datalayer_boards.toolset`), so any `reactor_mcp_server` host serves it; the
+Datalayer MCP server does, for the boards of a Space.
+
 ```bash
 npm install @datalayer/boards
 ```

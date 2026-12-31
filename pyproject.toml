@@ -29,7 +29,8 @@ dependencies = [
   "reactor_mcp_server>=1.5.10",
   "fastapi>=0.115.0",
   # An open board is edited with others in a room: the room server, and Loro (datalayer_boards.rooms).
-  "loro-sync>=2.2.2",
+  # and the `boards` toolset on it (datalayer_boards.toolset, a loro_sync.mcp.KindExtension).
+  "loro-sync[mcp]>=2.5.0",
   "loro>=1.21.3,<2",
   "pydantic>=2.8.0",
   "PyYAML>=6.0",
@@ -59,6 +60,11 @@ boards = "datalayer_boards.cli:plugin"
 # host's shell. The same code `boards server` serves on its own.
 [project.entry-points."datalayer.reactor.extensions"]
 boards = "datalayer_boards.extension:extension"
+
+# The `boards` toolset, for any reactor_mcp_server host (this package's own
+# `boards server`, the Datalayer MCP server): the `board_` tools, in a board's room.
+[project.entry-points."reactor.mcp.extensions"]
+datalayer-boards = "datalayer_boards.toolset:extension"
 
 # The version lives in datalayer_boards/__version__.py; dev/bump_version.py moves
 # it and every package.json copy together (`make bump-patch`).

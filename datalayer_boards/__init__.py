@@ -8,7 +8,7 @@ from .__version__ import __version__
 from .api import build_boards_router
 from .extension import BoardsPlugin, extension
 from .host import APP_NAME, create_app, main, ui_directory
-from .model import BOARD_KIND, board_doc, board_of, seed_board
+from .model import BOARD_KIND, BoardModel, board_doc, board_of, seed_board
 from .ops import BoardRefusal
 from .spec import (
     BOARD_CONTENT_TYPE,
@@ -33,6 +33,7 @@ __all__ = [
     "APP_NAME",
     "BOARD_CONTENT_TYPE",
     "BOARD_KIND",
+    "BoardModel",
     "BOARD_SUFFIX",
     "__version__",
     "Board",

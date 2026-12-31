@@ -50,6 +50,7 @@ def create_app(
     sandbox: LocalCodeSandbox | None = None,
     files_root: str | os.PathLike[str] | None = None,
     user_name: str | None = None,
+    origin: str | None = None,
 ) -> FastAPI:
     """One platform with the boards plugin, the API under ``/boards``, the UI at ``/``.
 
@@ -65,7 +66,10 @@ def create_app(
 
     ``files_root`` is the folder the agent's MCP server works in
     (:mod:`datalayer_boards.mcp`, at ``/mcp``): ``server`` gives the folder it
-    runs in, as it gives the code sandbox. Without it, no MCP server.
+    runs in, as it gives the code sandbox. Without it, no MCP server. With
+    ``origin`` too, the address this server answers at
+    (``http://127.0.0.1:8798``), the MCP server also has the ``boards``
+    toolset: the ``board_`` tools, which join a board's room on this server.
 
     An open board is edited with whoever else has it open: the server keeps a
     room for it (:mod:`datalayer_boards.rooms`), at the cloud's addresses.
@@ -79,15 +83,19 @@ def create_app(
     plugin = BoardsPlugin(BoardStore(boards_dir))
     platform.register_plugin(BOARDS_PLUGIN_MANIFEST, plugin)
     app = create_reactor_host(platform, title="Datalayer Boards", discover=False)
+    # The rooms open boards are edited in, their door, and who the person is in them.
+    collaboration = include_board_rooms(app, plugin.store, user_name)
     config = {
         "ai_inference_url": ai_inference_url or os.environ.get("DATALAYER_AI_INFERENCE_URL") or None,
         # The agent's code sandbox, started by `server` before it listens.
         "sandbox": sandbox.describe() if sandbox is not None else None,
-        # The agent's MCP server, at `/mcp`: the file tools of `files_root`.
-        "mcp_server": include_mcp_server(app, Path(files_root)) if files_root is not None else None,
+        # The agent's MCP server, at `/mcp`: the file tools of `files_root`,
+        # and the `boards` toolset on the rooms above.
+        "mcp_server": include_mcp_server(app, Path(files_root), app.state.board_rooms, origin)
+        if files_root is not None
+        else None,
+        "collaboration": collaboration,
     }
-    # The rooms open boards are edited in, their door, and who the person is in them.
-    config["collaboration"] = include_board_rooms(app, plugin.store, user_name)
     app.state.boards_config = config
 
     @app.get("/config", tags=["boards"])
