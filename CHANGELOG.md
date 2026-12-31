@@ -6,6 +6,10 @@
 
 # Changelog
 
+## 1.0.3
+
+- `boards server` without a built interface says the folder it looked in (`share/datalayer/reactor/apps/boards`) and the command that fills it (`npm run app:build`).
+
 ## 1.0.2
 
 The first release made by a tag: `@datalayer/boards` to npm and `datalayer_boards`, with its interface, to PyPI.

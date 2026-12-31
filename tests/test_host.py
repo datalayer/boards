@@ -10,6 +10,7 @@ import asyncio
 import json
 from pathlib import Path
 
+import pytest
 import typer
 from fastapi.testclient import TestClient
 from typer.testing import CliRunner
@@ -105,3 +106,16 @@ def test_the_group_joins_the_datalayer_cli() -> None:
     extension_.provide_cli(host)
     assert [group.name for group in host.registered_groups] == ["boards"]
     assert "server" in runner.invoke(host, ["boards", "--help"]).output
+
+
+def test_the_server_says_where_the_interface_is_looked_for(monkeypatch: pytest.MonkeyPatch) -> None:
+    import reactor.host
+
+    from datalayer_boards import host as boards_host
+
+    monkeypatch.setattr(boards_host, "ui_directory", lambda: None)
+    monkeypatch.setattr(reactor.host, "run_reactor_host", lambda *given, **named: None)
+    said = runner.invoke(app, ["server", "--no-open"]).output
+    assert "The interface has not been built" in said
+    assert str(boards_host.checkout_ui_directory()) in said.replace("\n", "")
+    assert boards_host.checkout_ui_directory().parts[-5:] == ("share", "datalayer", "reactor", "apps", "boards")

@@ -131,13 +131,14 @@ def server(
     """
     from reactor.host import run_reactor_host
 
-    from .host import create_app, ui_directory
+    from .host import checkout_ui_directory, create_app, ui_directory
 
     if ui and ui_directory() is None:
         typer.secho(
             "The interface has not been built: only the API will be served.\n"
-            "Build it with `npm run build --prefix app` (or `make build-app`) in the "
-            "datalayer_boards checkout, or install the wheel, which carries it.",
+            "In a datalayer_boards checkout, `npm run app:build` (or `make build-app`) "
+            f"writes it to {checkout_ui_directory()}: no index.html is there.\n"
+            "The wheel carries it built.",
             fg=typer.colors.YELLOW,
             err=True,
         )

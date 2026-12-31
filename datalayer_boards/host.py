@@ -8,8 +8,8 @@
     boards server
 
 The interface is the Rsbuild app in ``app/``, built into the wheel's
-``share/`` — or, in a checkout, whatever ``npm run build`` last wrote to
-``app/dist``. Point ``DATALAYER_BOARDS_DIR`` at a directory to choose where
+``share/`` — or, in a checkout, what ``npm run app:build`` last wrote to
+``share/datalayer/reactor/apps/boards``. Point ``DATALAYER_BOARDS_DIR`` at a directory to choose where
 boards are stored; ``~/.datalayer/boards`` otherwise.
 """
 
@@ -34,12 +34,13 @@ APP_NAME = "boards"
 
 
 def ui_directory() -> Path | None:
-    """The built interface: from the wheel, else the checkout's ``app/dist``."""
-    from_wheel = find_ui(__file__, APP_NAME)
-    if from_wheel is not None:
-        return from_wheel
-    checkout = Path(__file__).resolve().parents[1] / "app" / "dist"
-    return checkout if (checkout / "index.html").is_file() else None
+    """The built interface: the wheel's ``share/``, or the checkout's."""
+    return find_ui(__file__, APP_NAME)
+
+
+def checkout_ui_directory() -> Path:
+    """Where a checkout's build writes the interface, built or not."""
+    return Path(__file__).resolve().parents[1] / "share" / "datalayer" / "reactor" / "apps" / APP_NAME
 
 
 def create_app(
