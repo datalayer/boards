@@ -10,7 +10,7 @@
  *
  * `datalayer_boards/extension.py` publishes this as the frontend half of the
  * extension: a Reactor host that bootstraps its installed extensions loads
- * `remoteEntry.js`, asks the container for `./plugin`, and gets `DecksPlugin`
+ * `remoteEntry.js`, asks the container for `./plugin`, and gets `BoardsPlugin`
  * — the same plugin the standalone app and the Agent mount by import. React,
  * the reactor and Primer are `shared` singletons, so the plugin runs on the
  * host's copies rather than bringing a second React along.
@@ -48,6 +48,12 @@ export default defineConfig({
         '@primer/octicons-react': singleton,
         '@datalayer/primer-addons': singleton,
         'styled-components': singleton,
+        // One Loro with the host: the document a room hands back is the
+        // host's, and the board's binding must hold the same class.
+        'loro-crdt': singleton,
+        // An optional peer of the library, never bundled here: a host that
+        // opens boards in rooms shares its own.
+        '@datalayer/loro-sync': { singleton: true, import: false },
       },
       dts: false,
     }),

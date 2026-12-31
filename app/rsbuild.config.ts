@@ -190,6 +190,13 @@ export default defineConfig({
       // `@datalayer/core`: beside the library's own copy of core none is
       // installed, so it is this app's, one for the whole bundle.
       'react-router-dom$': installed('react-router-dom/dist/index.js'),
+      // One Loro for the page: the library is a sibling `file:` package with
+      // a loro-crdt of its own, and @datalayer/loro-sync, its optional peer,
+      // is installed here with the one it uses. A board's binding and its
+      // room must hold the same LoroDoc class, so both come from this app.
+      // Exact names: their subpaths keep resolving through `exports`.
+      'loro-crdt$': installed('loro-crdt/bundler/index.js'),
+      '@datalayer/loro-sync$': installed('@datalayer/loro-sync/lib/index.js'),
       'next/navigation': false,
       'next/router': false,
       'styled-components$': installed('styled-components/dist/styled-components.browser.esm.js'),
