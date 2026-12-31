@@ -284,7 +284,7 @@ export const BoardView = ({ session, author = 'Me', openCard, onOpenCard, header
     <BoardCollaborationContext.Provider value={session}>
       <Box ref={root} display="flex" flexDirection="column" height="100%" minHeight={0} data-board="" color="fg.default">
         {header && (
-          <Box display="flex" alignItems="flex-start" gap={3} px={3} pt={3} pb={2}>
+          <Box display="flex" alignItems="center" gap={3} px={3} pt={3} pb={2} data-board-header="">
             <Box flex="1" minWidth={0}>
               <Text
                 as="h2"
@@ -300,13 +300,14 @@ export const BoardView = ({ session, author = 'Me', openCard, onOpenCard, header
                 </Text>
               )}
             </Box>
-            <BoardCollaborators onGo={setOpen} />
             {!readOnly && (
-              <Box display="flex" alignItems="center" gap={1}>
+              <Box display="flex" alignItems="center" gap={1} data-board-history="">
                 <IconButton icon={UndoIcon} variant="invisible" aria-label="Undo" disabled={!canUndo} onClick={() => session.undo()} />
                 <IconButton icon={RedoIcon} variant="invisible" aria-label="Redo" disabled={!canRedo} onClick={() => session.redo()} />
               </Box>
             )}
+            {/* Who else is on the board, just before what the host adds: the people, then its buttons, end the header. */}
+            <BoardCollaborators onGo={setOpen} />
             {actions && (
               <Box display="flex" alignItems="center" gap={1} data-board-actions="">
                 {actions}

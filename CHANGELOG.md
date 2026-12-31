@@ -6,6 +6,10 @@
 
 # Changelog
 
+## 1.0.4
+
+- The board's header ends with undo and redo, then the people on the board, then what the host adds (`actions`: Share), all centred on its height: the people are just before the host's buttons, as in the deck's and the spreadsheet's headers. Undo and redo were between them, and the row was aligned to its top.
+
 ## 1.0.3
 
 - `board_update`, `board_update_card`, `board_set_tags` and `board_rename_column` are writes, not destructive: only `board_delete_card` and `board_delete_column` remove something, and a host classes a tool by its hints.

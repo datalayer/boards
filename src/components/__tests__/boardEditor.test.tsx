@@ -186,4 +186,18 @@ describe('a board with somebody else', () => {
     expect(cardElement('card-sync').style.outline).toContain('2px solid');
     expect(cardElement('card-pricing').style.outline).toBe('');
   });
+
+  it('ends its header with undo and redo, then the people, then what the host adds', async () => {
+    const { room } = sharedRoom(() => []);
+    const share = createElement('button', { 'data-host-share': '' }, 'Share');
+    act(() => root.render(createElement(BoardEditor, { collaboration: room, actions: share })));
+    await settle();
+    const header = host.querySelector('[data-board-header]') as HTMLElement;
+    const marks = ['data-board-history', 'data-board-collaborators', 'data-board-actions'];
+    const order = Array.from(header.children)
+      .map(child => marks.find(mark => child.hasAttribute(mark)))
+      .filter(Boolean);
+    expect(order).toEqual(marks);
+    expect(header.lastElementChild?.hasAttribute('data-board-actions')).toBe(true);
+  });
 });

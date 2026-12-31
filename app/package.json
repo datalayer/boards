@@ -1,6 +1,6 @@
 {
   "name": "@datalayer/boards-app",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "private": true,
   "description": "The Datalayer Boards interface: a Reactor shell with the boards plugin and its agent, built into the wheel",
   "type": "module",
