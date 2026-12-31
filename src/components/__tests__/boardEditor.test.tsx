@@ -73,6 +73,16 @@ describe('a board alone', () => {
     expect(cardElement('card-sync').textContent).toContain('2');
   });
 
+  it('draws what the host adds at the end of its header, and nothing without a header', async () => {
+    const share = createElement('button', { 'data-host-share': '' }, 'Share');
+    act(() => root.render(createElement(BoardEditor, { defaultValue: launch(), actions: share })));
+    await settle();
+    expect(host.querySelector('[data-board-actions] [data-host-share]')).not.toBeNull();
+    act(() => root.render(createElement(BoardEditor, { defaultValue: launch(), actions: share, header: false })));
+    await settle();
+    expect(host.querySelector('[data-host-share]')).toBeNull();
+  });
+
   it('moves a card with Alt and an arrow, keeps it focused, says it, and tells the host', async () => {
     const told: BoardSpec[] = [];
     act(() => root.render(createElement(BoardEditor, { defaultValue: launch(), onChange: board => told.push(board) })));

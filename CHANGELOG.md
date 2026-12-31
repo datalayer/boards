@@ -8,6 +8,7 @@
 
 ## 1.0.3
 
+- `BoardEditor` and `BoardView` take `actions`: what the host adds at the end of the board's header, its own buttons (Share, Save).
 - `boards server` without a built interface says the folder it looked in (`share/datalayer/reactor/apps/boards`) and the command that fills it (`npm run app:build`).
 
 ## 1.0.2

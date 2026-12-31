@@ -13,7 +13,7 @@
  * @module components/BoardEditor
  */
 
-import { useEffect, useMemo, useRef, type JSX } from 'react';
+import { useEffect, useMemo, useRef, type JSX, type ReactNode } from 'react';
 import { Flash, Spinner, Text } from '@primer/react';
 import { Box } from '@datalayer/primer-addons';
 import { localBoardRoom, type BoardCollaborationSource } from '../collab/presence';
@@ -37,6 +37,8 @@ export type BoardEditorProps = {
   onOpenCard?: (card: string | null) => void;
   /** Draw the title, the people and the history above the columns. Default true. */
   header?: boolean;
+  /** What the host adds at the end of the header: its own buttons (Share, Save). */
+  actions?: ReactNode;
 };
 
 export const BoardEditor = ({
@@ -48,6 +50,7 @@ export const BoardEditor = ({
   openCard,
   onOpenCard,
   header,
+  actions,
 }: BoardEditorProps): JSX.Element => {
   const first = useRef(defaultValue);
   // Alone: a room that goes nowhere, made once, holding the board from the start.
@@ -87,7 +90,7 @@ export const BoardEditor = ({
       </Box>
     );
   }
-  return <BoardView session={session} author={author} openCard={openCard} onOpenCard={onOpenCard} header={header} />;
+  return <BoardView session={session} author={author} openCard={openCard} onOpenCard={onOpenCard} header={header} actions={actions} />;
 };
 
 export default BoardEditor;

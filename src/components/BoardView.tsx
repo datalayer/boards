@@ -22,7 +22,7 @@
  * @module components/BoardView
  */
 
-import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent, type JSX, type KeyboardEvent } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent, type JSX, type KeyboardEvent, type ReactNode } from 'react';
 import { Button, Dialog, FormControl, IconButton, Select, Text, TextInput, Textarea } from '@primer/react';
 import { PlusIcon } from '@primer/octicons-react';
 import { RedoIcon, UndoIcon } from '@datalayer/icons-react';
@@ -50,6 +50,8 @@ export type BoardViewProps = {
   onOpenCard?: (card: string | null) => void;
   /** Draw the title, the people and the history above the columns. Default true. */
   header?: boolean;
+  /** What the host adds at the end of the header: its own buttons (Share, Save). */
+  actions?: ReactNode;
 };
 
 /** The cards of each column, top to bottom. A column whose cards did not change keeps its array. */
@@ -73,7 +75,7 @@ const useCardsByColumn = (
   }, [columns, cards]);
 };
 
-export const BoardView = ({ session, author = 'Me', openCard, onOpenCard, header = true }: BoardViewProps): JSX.Element | null => {
+export const BoardView = ({ session, author = 'Me', openCard, onOpenCard, header = true, actions }: BoardViewProps): JSX.Element | null => {
   const { spec, readOnly, canUndo, canRedo } = useBoardSessionState(session);
   const binding = session.binding;
   const [ownOpen, setOwnOpen] = useState<string | null>(null);
@@ -303,6 +305,11 @@ export const BoardView = ({ session, author = 'Me', openCard, onOpenCard, header
               <Box display="flex" alignItems="center" gap={1}>
                 <IconButton icon={UndoIcon} variant="invisible" aria-label="Undo" disabled={!canUndo} onClick={() => session.undo()} />
                 <IconButton icon={RedoIcon} variant="invisible" aria-label="Redo" disabled={!canRedo} onClick={() => session.redo()} />
+              </Box>
+            )}
+            {actions && (
+              <Box display="flex" alignItems="center" gap={1} data-board-actions="">
+                {actions}
               </Box>
             )}
           </Box>
