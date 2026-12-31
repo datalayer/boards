@@ -47,6 +47,7 @@ def create_app(
     *,
     with_ui: bool = True,
     boards_dir: str | os.PathLike[str] | None = None,
+    state_dir: str | os.PathLike[str] | None = None,
     ai_inference_url: str | None = None,
     sandbox: LocalCodeSandbox | None = None,
     files_root: str | os.PathLike[str] | None = None,
@@ -65,6 +66,10 @@ def create_app(
     made unrelated CMS and execution plugins start merely because they shared
     the Python environment.
 
+    ``state_dir`` is where the store keeps its lock, its backups and the rooms
+    of open boards (``$DATALAYER_BOARDS_STATE_DIR`` when unset, else the boards
+    directory): elsewhere, the folder of boards holds board files only.
+
     ``files_root`` is the folder the agent's MCP server works in
     (:mod:`datalayer_boards.mcp`, at ``/mcp``): ``server`` gives the folder it
     runs in, as it gives the code sandbox. Without it, no MCP server. With
@@ -81,7 +86,7 @@ def create_app(
     # an application-private empty group rather than the global extension
     # group shared by CMS, execution, and other installed products.
     platform = PluginPlatform(extension_group="datalayer.boards.extensions")
-    plugin = BoardsPlugin(BoardStore(boards_dir))
+    plugin = BoardsPlugin(BoardStore(boards_dir, state_dir))
     platform.register_plugin(BOARDS_PLUGIN_MANIFEST, plugin)
     app = create_reactor_host(platform, title="Datalayer Boards", discover=False)
     # The rooms open boards are edited in, their door, and who the person is in them.

@@ -51,8 +51,8 @@ def cards_in(doc: LoroDoc, column: str) -> list[str]:
 class Running:
     """The boards server, listening on a port of its own for as long as the block lasts."""
 
-    def __init__(self, directory: Path) -> None:
-        self.app = create_app(with_ui=False, boards_dir=directory, user_name="Ada")
+    def __init__(self, directory: Path, state: Path | None = None) -> None:
+        self.app = create_app(with_ui=False, boards_dir=directory, state_dir=state, user_name="Ada")
         self.server = uvicorn.Server(uvicorn.Config(self.app, host="127.0.0.1", port=0, log_level="warning"))
         self.thread = threading.Thread(target=self.server.run, daemon=True)
 
@@ -183,6 +183,41 @@ def test_two_people_edit_one_board_and_the_file_follows(tmp_path: Path) -> None:
         assert boards.get("team/launch").spec == changed
 
     run(scenario)
+
+
+def test_a_state_directory_leaves_the_folder_with_its_board_files_only(tmp_path: Path) -> None:
+    folder, state = tmp_path / "boards", tmp_path / "state"
+    boards = BoardStore(folder, state)
+    boards.put("team", "launch", SPEC)
+
+    async def scenario() -> None:
+        with Running(folder, state) as server:
+            ada = server.client(ADA)
+            await ada.connect(timeout=10)
+            await ada.wait_synced(timeout=10)
+            seed_board(ada.doc, SPEC)
+            comments = ada.doc.get_tree(BOARD_TREE).get_meta(node(ada.doc, "card-docs")).get("comments").container
+            comments.push({"id": "m-9", "author": "Ada", "at": "2026-03-03T08:00:00Z", "text": "Read it."})
+            ada.commit()
+            await until(lambda: boards.get("team/launch").spec == board_of(ada.doc), "the file followed")
+            await ada.close()
+
+    run(scenario)
+    assert any(card.get("comments") for card in boards.get("team/launch").spec["cards"])
+    # A replacement is backed up, in the state directory too.
+    boards.put("team", "launch", SPEC)
+    # The folder holds the board, and nothing the store or the rooms keep.
+    assert sorted(path.relative_to(folder).as_posix() for path in folder.rglob("*")) == ["team", "team/launch.board"]
+    assert (state / ".rooms" / "board" / "team" / "launch.loro").is_file()
+    assert (state / ".boards.lock").is_file()
+    assert boards.backups("team/launch") and all(state in backup.parents for backup in boards.backups("team/launch"))
+
+
+def test_the_state_directory_is_named_by_the_environment(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    assert BoardStore(tmp_path).state_directory == tmp_path
+    monkeypatch.setenv("DATALAYER_BOARDS_STATE_DIR", str(tmp_path / "state"))
+    assert BoardStore(tmp_path).state_directory == tmp_path / "state"
+    assert BoardStore(tmp_path, tmp_path / "other").state_directory == tmp_path / "other"
 
 
 def test_a_room_is_a_boards_and_asks_for_the_servers_token(tmp_path: Path) -> None:

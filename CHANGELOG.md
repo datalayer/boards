@@ -6,6 +6,10 @@
 
 # Changelog
 
+## 1.0.5
+
+- A state directory: `boards server --state-dir <dir>`, or `DATALAYER_BOARDS_STATE_DIR` for every command, names where the store keeps its lock (`.boards.lock`), its backups (`.backups/`) and the rooms of open boards (`.rooms/`). They stay in the folder of boards when none is named, as before. With one, a folder of boards holds its `.board` files only. `BoardStore(directory, state_directory)` and `create_app(state_dir=...)` take it too.
+
 ## 1.0.4
 
 - The board's header ends with undo and redo, then the people on the board, then what the host adds (`actions`: Share), all centred on its height: the people are just before the host's buttons, as in the deck's and the spreadsheet's headers. Undo and redo were between them, and the row was aligned to its top.

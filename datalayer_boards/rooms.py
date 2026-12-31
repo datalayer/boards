@@ -141,7 +141,7 @@ class BoardRoomStore(LocalDirectoryStore):
     """
 
     def __init__(self, boards: BoardStore) -> None:
-        super().__init__(boards.directory / ROOMS_DIR)
+        super().__init__(boards.state_directory / ROOMS_DIR)
         self.boards = boards
         #: Told the id of a board found deleted while its room was being saved.
         self.on_gone: Callable[[str], None] | None = None

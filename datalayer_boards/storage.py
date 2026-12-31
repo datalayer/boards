@@ -55,11 +55,13 @@ DEFAULT_BOARDS_DIR = Path(os.environ.get("DATALAYER_BOARDS_DIR", "~/.datalayer/b
 _SEGMENT = re.compile(r"^[a-z0-9][a-z0-9._-]{0,63}$")
 
 
-#: The store's lock file, in its directory.
+#: The environment variable that names the store's state directory.
+STATE_DIR_VARIABLE = "DATALAYER_BOARDS_STATE_DIR"
+#: The store's lock file, in its state directory.
 LOCK_NAME = ".boards.lock"
 #: How long a write waits for the lock before it gives up (seconds).
 LOCK_TIMEOUT = 10.0
-#: Where backups go, in the store's directory; never a board address.
+#: Where backups go, in the store's state directory; never a board address.
 BACKUP_DIR = ".backups"
 #: The least time between two backups of one board (seconds).
 BACKUP_EVERY = 60.0
@@ -107,7 +109,10 @@ _HELD_GUARD = threading.Lock()
 
 @contextmanager
 def directory_lock(directory: Path, timeout: float = LOCK_TIMEOUT) -> Iterator[None]:
-    """The lock of a folder of boards: exclusive, reentrant in a thread, bounded wait."""
+    """The lock of a folder of boards: exclusive, reentrant in a thread, bounded wait.
+
+    ``directory`` is where the lock file is: the store's state directory.
+    """
     directory.mkdir(parents=True, exist_ok=True)
     path = (directory / LOCK_NAME).resolve()
     me = threading.get_ident()
@@ -198,14 +203,23 @@ def split_id(identifier: str) -> tuple[str, str]:
 
 
 class BoardStore:
-    """The directory of boards."""
+    """The directory of boards.
 
-    def __init__(self, directory: Path | str | None = None) -> None:
+    What the store keeps beside the boards (its lock, the backups, the rooms of
+    open boards) is in its state directory: ``state_directory``, else
+    ``$DATALAYER_BOARDS_STATE_DIR``, else the directory of boards itself. A
+    state directory elsewhere leaves a folder of boards with its board files only.
+    """
+
+    def __init__(self, directory: Path | str | None = None, state_directory: Path | str | None = None) -> None:
         # The environment is the store's business, not each caller's: the
         # extension constructs a store with no arguments when a host discovers
         # it, and it must land in the same directory `--boards-dir` chose.
         chosen = directory or os.environ.get("DATALAYER_BOARDS_DIR")
         self.directory = Path(chosen).expanduser() if chosen else DEFAULT_BOARDS_DIR
+        state = state_directory or os.environ.get(STATE_DIR_VARIABLE)
+        #: Where the lock, the backups and the rooms are kept.
+        self.state_directory = Path(state).expanduser() if state else self.directory
 
     def _path(self, identifier: str) -> Path:
         collection, slug = split_id(identifier)
@@ -240,12 +254,12 @@ class BoardStore:
     @contextmanager
     def locked(self) -> Iterator[None]:
         """The store's write lock, for several writes that are one change (a rename)."""
-        with directory_lock(self.directory):
+        with directory_lock(self.state_directory):
             yield
 
     def _backup_folder(self, identifier: str) -> Path:
         collection, slug = split_id(identifier)
-        return self.directory / BACKUP_DIR / (collection or "-") / slug
+        return self.state_directory / BACKUP_DIR / (collection or "-") / slug
 
     def backups(self, identifier: str) -> list[Path]:
         """A board's backups, oldest first."""

@@ -35,7 +35,7 @@ from reactor import PluginManifest
 from .__version__ import __version__
 from .ops import board_outline
 from .spec import BOARD_SUFFIX, InvalidBoard, dump_board, load_board, starter_board
-from .storage import BoardNotFound, BoardStore, InvalidBoardId, split_id
+from .storage import STATE_DIR_VARIABLE, BoardNotFound, BoardStore, InvalidBoardId, split_id
 
 app = typer.Typer(
     name="boards",
@@ -109,6 +109,11 @@ def server(
     boards_dir: Optional[Path] = typer.Option(
         None, "--boards-dir", help="Where boards are stored (else $DATALAYER_BOARDS_DIR, else ~/.datalayer/boards)."
     ),
+    state_dir: Optional[Path] = typer.Option(
+        None,
+        "--state-dir",
+        help="Where the lock, the backups and the rooms are kept (else $DATALAYER_BOARDS_STATE_DIR, else with the boards).",
+    ),
     ui: bool = typer.Option(True, "--ui/--no-ui", help="Serve the built interface at /."),
     open_browser: bool = typer.Option(True, "--open/--no-open", help="Open the interface in a browser."),
     sandbox: bool = typer.Option(True, "--sandbox/--no-sandbox", help="Give the agent a code sandbox: a Jupyter kernel in this folder."),
@@ -161,6 +166,10 @@ def server(
         selected_dir = Path(temporary.name)
 
     old_directory = os.environ.get("DATALAYER_BOARDS_DIR")
+    # Every store of this command keeps its state in the one place: the environment names it.
+    old_state = os.environ.get(STATE_DIR_VARIABLE)
+    if state_dir is not None:
+        os.environ[STATE_DIR_VARIABLE] = str(state_dir)
     try:
         slug = ""
         if specification is not None:
@@ -202,6 +211,10 @@ def server(
             os.environ.pop("DATALAYER_BOARDS_DIR", None)
         else:
             os.environ["DATALAYER_BOARDS_DIR"] = old_directory
+        if old_state is None:
+            os.environ.pop(STATE_DIR_VARIABLE, None)
+        else:
+            os.environ[STATE_DIR_VARIABLE] = old_state
         if temporary is not None:
             temporary.cleanup()
 
