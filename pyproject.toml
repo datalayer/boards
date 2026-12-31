@@ -1,0 +1,115 @@
+# Copyright (c) 2022-2026 Datalayer, Inc.
+#
+# Datalayer License
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "datalayer_boards"
+dynamic = ["version"]
+description = "Datalayer Boards: kanban boards described as data, edited together, served with their Reactor interface by one command"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { file = "LICENSE" }
+authors = [{ name = "Datalayer", email = "info@datalayer.io" }]
+keywords = ["datalayer", "reactor", "boards", "kanban", "loro", "crdt"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Framework :: FastAPI",
+]
+dependencies = [
+  # `server` gives its agent a code sandbox: a Jupyter kernel (reactor.sandbox).
+  "datalayer_reactor[sandbox]>=1.5.5",
+  # `server` gives its agent an MCP server: the file tools of its folder (reactor_mcp_server).
+  "reactor_mcp_server>=1.5.10",
+  "fastapi>=0.115.0",
+  # An open board is edited with others in a room: the room server, and Loro (datalayer_boards.rooms).
+  "loro-sync>=2.2.2",
+  "loro>=1.21.3,<2",
+  "pydantic>=2.8.0",
+  "PyYAML>=6.0",
+  "typer>=0.12",
+  "uvicorn>=0.30.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/datalayer/boards"
+Repository = "https://github.com/datalayer/boards"
+Changelog = "https://github.com/datalayer/boards/blob/main/CHANGELOG.md"
+
+[project.optional-dependencies]
+
+# The command: the `boards` group on its own, `boards server`.
+[project.scripts]
+boards = "datalayer_boards.cli:main"
+
+# The same group inside the Datalayer CLI: `datalayer boards server`. The
+# `datalayer` command hosts this entry-point group through the reactor.
+[project.entry-points."datalayer.cli"]
+boards = "datalayer_boards.cli:plugin"
+
+# Installing this distribution beside any Reactor host publishes the boards
+# extension: its routes join that host, and its frontend appears in that
+# host's shell. The same code `boards server` serves on its own.
+[project.entry-points."datalayer.reactor.extensions"]
+boards = "datalayer_boards.extension:extension"
+
+# The version lives in datalayer_boards/__version__.py; dev/bump_version.py moves
+# it and every package.json copy together (`make bump-patch`).
+[tool.hatch.version]
+path = "datalayer_boards/__version__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["datalayer_boards"]
+# The built halves are git-ignored, and hatch leaves ignored files out of
+# shared-data unless they are declared as build artifacts.
+artifacts = [
+  "share/datalayer/reactor/apps/boards",
+  "share/datalayer/reactor/extensions/boards",
+]
+
+# The JavaScript halves are built into share/ when the wheel is built and
+# they are missing; see hatch_build.py.
+[tool.hatch.build.hooks.custom]
+path = "hatch_build.py"
+
+# Both built halves travel in the wheel under the `share/` convention the
+# reactor reads: `find_ui` for the interface `app/` builds, and
+# `find_extension_frontend` for the Module Federation container
+# `extension/` builds, what lets any Reactor host load the boards plugin.
+[tool.hatch.build.targets.wheel.shared-data]
+"share/datalayer/reactor/apps/boards" = "share/datalayer/reactor/apps/boards"
+"share/datalayer/reactor/extensions/boards" = "share/datalayer/reactor/extensions/boards"
+
+# The sdist carries what the hook needs to build from source.
+[tool.hatch.build.targets.sdist]
+include = [
+  "datalayer_boards",
+  "tests",
+  "fixtures",
+  "src",
+  "app",
+  "extension",
+  "examples",
+  "scripts",
+  "share",
+  "package.json",
+  "tsconfig.json",
+  "hatch_build.py",
+  "README.md",
+  "CHANGELOG.md",
+  "LICENSE",
+]
+exclude = ["app/node_modules", "extension/node_modules", "**/dist"]
+artifacts = [
+  "share/datalayer/reactor/apps/boards",
+  "share/datalayer/reactor/extensions/boards",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

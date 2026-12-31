@@ -1,0 +1,15 @@
+# issue: `cards[0].comments[0].at` is a time as `2026-01-31T09:30:00Z`.
+board:
+  title: T
+columns:
+  - id: todo
+    name: To do
+cards:
+  - id: a
+    column: todo
+    title: A card
+    comments:
+      - id: m1
+        author: Ada
+        at: yesterday
+        text: Hello

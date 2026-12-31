@@ -1,0 +1,550 @@
+{
+  "id": "boards",
+  "version": "1.0.0",
+  "name": "Boards",
+  "description": "Read and change kanban boards: their columns, their cards, the comments on them; and show a board on the person's screen.",
+  "plugin": "@datalayer/boards",
+  "commands": [
+    {
+      "name": "boards_list_boards",
+      "command": "boards.listBoards",
+      "description": "Every board: id, title, description, and how many columns and cards it has. Use the id with the other board tools."
+    },
+    {
+      "name": "boards_get_board",
+      "command": "boards.getBoard",
+      "description": "Read a board, compact: its title and its columns left to right, each with its cards top to bottom (id, title, tags, assignees, number of comments). Read it before changing a board; boards_get_card has a card's description and comments.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The board id, `collection/slug` or `slug`, as listed by boards_list_boards. Left out: the board open on the page."
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "boards_create_board",
+      "command": "boards.createBoard",
+      "description": "Create a board under a short slug, optionally in a collection, with a title. It starts with the columns given, or To do, In progress and Done. The result names its id; the board opens beside the conversation.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string",
+            "description": "URL-safe name; becomes the address."
+          },
+          "title": {
+            "type": "string",
+            "description": "The board's title."
+          },
+          "description": {
+            "type": "string",
+            "description": "A sentence or two on what the board is for."
+          },
+          "columns": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The names of its columns, left to right. Left out: To do, In progress, Done."
+          },
+          "collection": {
+            "type": "string",
+            "description": "Optional family the board belongs to."
+          }
+        },
+        "required": [
+          "slug",
+          "title"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "boards_update_board",
+      "command": "boards.updateBoard",
+      "description": "Change a board's title or description. What is not given stays.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The board id, `collection/slug` or `slug`, as listed by boards_list_boards. Left out: the board open on the page."
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string",
+            "description": "Empty removes it."
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "boards_delete_board",
+      "command": "boards.deleteBoard",
+      "description": "Delete a board by id. Irreversible.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The board id, as listed by boards_list_boards."
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "boards_get_card",
+      "command": "boards.getCard",
+      "description": "One card, whole: title, description, tags, assignees, comments with their authors and times, its column and its position.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The board id, `collection/slug` or `slug`, as listed by boards_list_boards. Left out: the board open on the page."
+          },
+          "card": {
+            "type": "string",
+            "description": "The card: its id, or its title when one card only has it."
+          }
+        },
+        "required": [
+          "card"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "boards_create_card",
+      "command": "boards.createCard",
+      "description": "Add a card to a column, named by the column's name. At the bottom unless `position` says otherwise. Answers the card's id and where it is.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The board id, `collection/slug` or `slug`, as listed by boards_list_boards. Left out: the board open on the page."
+          },
+          "column": {
+            "type": "string",
+            "description": "The column, by its name (any case) or its id."
+          },
+          "title": {
+            "type": "string",
+            "description": "What the card is, in a line."
+          },
+          "description": {
+            "type": "string",
+            "description": "More about it; plain text, several lines allowed."
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Short labels."
+          },
+          "assignees": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Who it is for, by name."
+          },
+          "position": {
+            "type": [
+              "string",
+              "integer"
+            ],
+            "description": "`top`, `bottom`, or a number counted from 1. Left out: the bottom."
+          }
+        },
+        "required": [
+          "column",
+          "title"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "boards_update_card",
+      "command": "boards.updateCard",
+      "description": "Change what a card says: its title, description, tags or assignees. What is not given stays; an empty description or list removes it. To move a card use boards_move_card.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The board id, `collection/slug` or `slug`, as listed by boards_list_boards. Left out: the board open on the page."
+          },
+          "card": {
+            "type": "string",
+            "description": "The card: its id, or its title when one card only has it."
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The card's tags, all of them."
+          },
+          "assignees": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The card's assignees, all of them."
+          }
+        },
+        "required": [
+          "card"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "boards_delete_card",
+      "command": "boards.deleteCard",
+      "description": "Remove a card, with its comments.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The board id, `collection/slug` or `slug`, as listed by boards_list_boards. Left out: the board open on the page."
+          },
+          "card": {
+            "type": "string",
+            "description": "The card: its id, or its title when one card only has it."
+          }
+        },
+        "required": [
+          "card"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "boards_move_card",
+      "command": "boards.moveCard",
+      "description": "Move a card to a column, named by the column's name. At the bottom unless `position` says otherwise. An unknown column is refused with the names of the columns.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The board id, `collection/slug` or `slug`, as listed by boards_list_boards. Left out: the board open on the page."
+          },
+          "card": {
+            "type": "string",
+            "description": "The card: its id, or its title when one card only has it."
+          },
+          "column": {
+            "type": "string",
+            "description": "The column, by its name (any case) or its id."
+          },
+          "position": {
+            "type": [
+              "string",
+              "integer"
+            ],
+            "description": "`top`, `bottom`, or a number counted from 1. Left out: the bottom."
+          }
+        },
+        "required": [
+          "card",
+          "column"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "boards_move_card_right",
+      "command": "boards.moveCardRight",
+      "description": "Move a card to the bottom of the column on the right of its own. Refused, saying so, when it is in the last column.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The board id, `collection/slug` or `slug`, as listed by boards_list_boards. Left out: the board open on the page."
+          },
+          "card": {
+            "type": "string",
+            "description": "The card: its id, or its title when one card only has it."
+          }
+        },
+        "required": [
+          "card"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "boards_move_card_left",
+      "command": "boards.moveCardLeft",
+      "description": "Move a card to the bottom of the column on the left of its own. Refused, saying so, when it is in the first column.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The board id, `collection/slug` or `slug`, as listed by boards_list_boards. Left out: the board open on the page."
+          },
+          "card": {
+            "type": "string",
+            "description": "The card: its id, or its title when one card only has it."
+          }
+        },
+        "required": [
+          "card"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "boards_reorder_card",
+      "command": "boards.reorderCard",
+      "description": "Move a card up or down in its own column.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The board id, `collection/slug` or `slug`, as listed by boards_list_boards. Left out: the board open on the page."
+          },
+          "card": {
+            "type": "string",
+            "description": "The card: its id, or its title when one card only has it."
+          },
+          "position": {
+            "type": [
+              "string",
+              "integer"
+            ],
+            "description": "`top`, `bottom`, or a number counted from 1."
+          }
+        },
+        "required": [
+          "card",
+          "position"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "boards_set_tags",
+      "command": "boards.setTags",
+      "description": "Set the tags of a card: the whole list replaces the one it had. An empty list removes them.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The board id, `collection/slug` or `slug`, as listed by boards_list_boards. Left out: the board open on the page."
+          },
+          "card": {
+            "type": "string",
+            "description": "The card: its id, or its title when one card only has it."
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The card's tags, all of them."
+          }
+        },
+        "required": [
+          "card",
+          "tags"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "boards_add_comment",
+      "command": "boards.addComment",
+      "description": "Say something on a card, after what was said before. The comment carries its author and the time.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The board id, `collection/slug` or `slug`, as listed by boards_list_boards. Left out: the board open on the page."
+          },
+          "card": {
+            "type": "string",
+            "description": "The card: its id, or its title when one card only has it."
+          },
+          "text": {
+            "type": "string",
+            "description": "The comment."
+          },
+          "author": {
+            "type": "string",
+            "description": "Who says it. Left out: the agent's own name."
+          }
+        },
+        "required": [
+          "card",
+          "text"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "boards_add_column",
+      "command": "boards.addColumn",
+      "description": "Add a column. On the right unless `position` says otherwise. A name a column already has is refused.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The board id, `collection/slug` or `slug`, as listed by boards_list_boards. Left out: the board open on the page."
+          },
+          "name": {
+            "type": "string",
+            "description": "The column's name."
+          },
+          "position": {
+            "type": [
+              "string",
+              "integer"
+            ],
+            "description": "`first`, `last`, or a number counted from 1. Left out: last."
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "boards_rename_column",
+      "command": "boards.renameColumn",
+      "description": "Give a column another name. Its cards stay.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The board id, `collection/slug` or `slug`, as listed by boards_list_boards. Left out: the board open on the page."
+          },
+          "column": {
+            "type": "string",
+            "description": "The column, by its name (any case) or its id."
+          },
+          "name": {
+            "type": "string",
+            "description": "The new name."
+          }
+        },
+        "required": [
+          "column",
+          "name"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "boards_move_column",
+      "command": "boards.moveColumn",
+      "description": "Move a column, with its cards: one place `left` or `right`, `first`, `last`, or to a number counted from 1.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The board id, `collection/slug` or `slug`, as listed by boards_list_boards. Left out: the board open on the page."
+          },
+          "column": {
+            "type": "string",
+            "description": "The column, by its name (any case) or its id."
+          },
+          "position": {
+            "type": [
+              "string",
+              "integer"
+            ],
+            "description": "`left`, `right`, `first`, `last`, or a number counted from 1."
+          }
+        },
+        "required": [
+          "column",
+          "position"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "boards_delete_column",
+      "command": "boards.deleteColumn",
+      "description": "Remove a column. When it holds cards, say where they go (`move_cards_to`) or that they go with it (`delete_cards`); otherwise it is refused, saying how many cards it holds.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The board id, `collection/slug` or `slug`, as listed by boards_list_boards. Left out: the board open on the page."
+          },
+          "column": {
+            "type": "string",
+            "description": "The column, by its name (any case) or its id."
+          },
+          "move_cards_to": {
+            "type": "string",
+            "description": "The column its cards move to, by name."
+          },
+          "delete_cards": {
+            "type": "boolean",
+            "description": "Delete its cards with it."
+          }
+        },
+        "required": [
+          "column"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "boards_open_board",
+      "command": "boards.open",
+      "description": "Show a board on the person's screen, beside the conversation.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The board id, as listed by boards_list_boards."
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    }
+  ]
+}

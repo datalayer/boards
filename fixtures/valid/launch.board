@@ -1,0 +1,55 @@
+board:
+  title: Product launch
+  description: What it takes to ship the spring release.
+columns:
+  - id: backlog
+    name: Backlog
+  - id: doing
+    name: In progress
+  - id: review
+    name: Review
+  - id: done
+    name: Done
+cards:
+  - id: card-pricing
+    column: backlog
+    title: Decide the pricing page
+    tags:
+      - marketing
+  - id: card-video
+    column: backlog
+    title: Record the demo video
+    description: |-
+      Two minutes, no voice-over.
+      Show a card moving across the board.
+    tags:
+      - marketing
+      - video
+    assignees:
+      - Ada
+  - id: card-sync
+    column: doing
+    title: Sync rooms for boards
+    description: A move is one operation.
+    tags:
+      - engineering
+    assignees:
+      - Grace
+      - Linus
+    comments:
+      - id: m-1
+        author: Grace
+        at: 2026-03-02T09:30:00Z
+        text: The tree converges when two people move the same card.
+      - id: m-2
+        author: Linus
+        at: 2026-03-02T10:05:12Z
+        text: |-
+          Checked with two replicas.
+          Both end in Review.
+  - id: card-docs
+    column: review
+    title: Write the user guide
+  - id: card-name
+    column: done
+    title: Pick a name

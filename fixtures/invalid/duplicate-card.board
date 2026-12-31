@@ -1,0 +1,13 @@
+# issue: `cards[1].id` repeats `a`: a card id is unique.
+board:
+  title: T
+columns:
+  - id: todo
+    name: To do
+cards:
+  - id: a
+    column: todo
+    title: A card
+  - id: a
+    column: todo
+    title: Another

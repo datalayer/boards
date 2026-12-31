@@ -1,0 +1,13 @@
+node_modules/
+lib/
+dist/
+app/dist/
+share/datalayer/reactor/apps/boards/
+share/datalayer/reactor/extensions/boards/
+__pycache__/
+*.egg-info/
+.pytest_cache/
+build/
+dist-py/
+dist-npm/
+*-lock.json

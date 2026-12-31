@@ -1,0 +1,19 @@
+board:
+  title: "Yes: a board"
+  description: "#1 priority"
+columns:
+  - id: to-do
+    name: "To do: now"
+  - id: "2"
+    name: "true"
+cards:
+  - id: c_1
+    column: to-do
+    title: "Ship it, then rest"
+    tags:
+      - "on"
+    comments:
+      - id: m1
+        author: Ada Lovelace
+        at: 2026-01-31T09:30:00+01:00
+        text: "- not a list"

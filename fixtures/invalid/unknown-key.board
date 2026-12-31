@@ -1,0 +1,6 @@
+# issue: Unknown key `lanes` in the board.
+board:
+  title: T
+columns: []
+cards: []
+lanes: []

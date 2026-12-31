@@ -1,0 +1,13 @@
+# issue: `cards[0].tags` is a list of distinct texts of 1 to 50 characters.
+board:
+  title: T
+columns:
+  - id: todo
+    name: To do
+cards:
+  - id: a
+    column: todo
+    title: A card
+    tags:
+      - x
+      - x

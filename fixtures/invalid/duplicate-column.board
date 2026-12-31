@@ -1,0 +1,9 @@
+# issue: `columns[1].id` repeats `todo`: a column id is unique.
+board:
+  title: T
+columns:
+  - id: todo
+    name: To do
+  - id: todo
+    name: Again
+cards: []

@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://datalayer.ai/schemas/board.schema.json",
+  "title": "Datalayer board",
+  "description": "A kanban board: columns in their order, and cards, each in a column. The cards of one column are in the order they are written.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["board", "columns", "cards"],
+  "properties": {
+    "board": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["title"],
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "description": { "type": "string" }
+      }
+    },
+    "columns": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/column" }
+    },
+    "cards": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/card" }
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$"
+    },
+    "labels": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1, "maxLength": 50 }
+    },
+    "column": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 100 }
+      }
+    },
+    "comment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "author", "at", "text"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "author": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "at": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$"
+        },
+        "text": { "type": "string", "minLength": 1 }
+      }
+    },
+    "card": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "column", "title"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "column": { "$ref": "#/$defs/id" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "description": { "type": "string" },
+        "tags": { "$ref": "#/$defs/labels" },
+        "assignees": { "$ref": "#/$defs/labels" },
+        "comments": { "type": "array", "items": { "$ref": "#/$defs/comment" } }
+      }
+    }
+  }
+}

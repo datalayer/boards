@@ -1,0 +1,4 @@
+# issue: `columns` is a list.
+board:
+  title: T
+cards: []

@@ -1,0 +1,10 @@
+# issue: `cards[0].column` names no column: `doing`.
+board:
+  title: T
+columns:
+  - id: todo
+    name: To do
+cards:
+  - id: a
+    column: doing
+    title: A card

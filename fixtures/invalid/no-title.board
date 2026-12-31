@@ -1,0 +1,5 @@
+# issue: `board.title` is a text of 1 to 200 characters.
+board:
+  description: No title.
+columns: []
+cards: []

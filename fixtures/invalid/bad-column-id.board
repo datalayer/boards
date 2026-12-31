@@ -1,0 +1,7 @@
+# issue: `columns[0].id` is a lowercase id: letters, digits, `-` and `_`, 64 at most.
+board:
+  title: T
+columns:
+  - id: To Do
+    name: To do
+cards: []
