@@ -1,0 +1,44 @@
+{
+  "name": "@datalayer/boards-app",
+  "version": "1.0.2",
+  "private": true,
+  "description": "The Datalayer Boards interface: a Reactor shell with the boards plugin and its agent, built into the wheel",
+  "type": "module",
+  "scripts": {
+    "dev": "rsbuild dev",
+    "build": "rsbuild build",
+    "preview": "rsbuild preview"
+  },
+  "dependencies": {
+    "@datalayer/agent-runtimes": "^1.14.35",
+    "@datalayer/boards": "file:..",
+    "@datalayer/core": "^1.3.2",
+    "@datalayer/design": "^1.0.17",
+    "@datalayer/icons-react": "^1.1.8",
+    "@datalayer/jupyter-react": "^2.0.17",
+    "@datalayer/loro-sync": "^2.5.0",
+    "@datalayer/primer-addons": "^1.0.65",
+    "@datalayer/reactor": "file:../../reactor",
+    "@datalayer/reactor-commands": "file:../../reactor/plugins/commands",
+    "@datalayer/reactor-manager": "file:../../reactor/plugins/manager",
+    "@datalayer/reactor-shell": "file:../../reactor/plugins/shell",
+    "@primer/octicons-react": "^19.42.0",
+    "@primer/react": "^37.31.0",
+    "react": "19.2.8",
+    "react-dom": "19.2.8",
+    "react-router-dom": "^6.30.1",
+    "styled-components": "^5.3.10"
+  },
+  "devDependencies": {
+    "@rsbuild/core": "^2.2.1",
+    "@rsbuild/plugin-react": "^1.4.6",
+    "@rsbuild/plugin-styled-components": "^1.7.0",
+    "@types/react": "19.2.18",
+    "@types/react-dom": "19.2.5",
+    "assert": "^2.1.0",
+    "prettier": "^3.3.0",
+    "process": "^0.11.10",
+    "stream-browserify": "^3.0.0",
+    "typescript": "5.9.3"
+  }
+}

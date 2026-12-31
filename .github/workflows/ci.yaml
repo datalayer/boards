@@ -1,0 +1,108 @@
+# Copyright (c) 2022-2026 Datalayer, Inc.
+#
+# Datalayer License
+
+# Builds and tests both halves on every push and pull request to main: the
+# TypeScript package (type check, lib/, tests) and the Python package. The
+# reactor is checked out beside this repository, because the TypeScript
+# configuration resolves `@datalayer/reactor` from `../reactor` (its source
+# for the type check and the tests, its built lib/ for the build): the
+# layout of the Datalayer workspace, reproduced here. The interface and the
+# container the wheel carries are built by release.yaml, and here on demand
+# (workflow_dispatch): they are the slow part, and no test reads them.
+
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      interface:
+        description: Build the interface and the container too
+        type: boolean
+        default: false
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  # Kept at the release the package floors on (pyproject.toml, package.json).
+  REACTOR_REF: v1.5.5
+
+jobs:
+  typescript:
+    name: TypeScript
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: boards
+      - uses: actions/checkout@v4
+        with:
+          repository: datalayer/reactor
+          ref: ${{ env.REACTOR_REF }}
+          path: reactor
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Build the reactor beside this repository
+        working-directory: reactor
+        run: |
+          npm install --no-audit --no-fund
+          npm run build
+      - name: Install
+        working-directory: boards
+        run: npm install --no-audit --no-fund
+      - name: Type-check against the reactor source
+        working-directory: boards
+        run: npm run typecheck
+      - name: Build the package (lib/)
+        working-directory: boards
+        run: npm run build:lib
+      - name: Test
+        working-directory: boards
+        run: npm test
+      - name: Build the interface and the container (share/)
+        if: github.event_name == 'workflow_dispatch' && inputs.interface
+        working-directory: boards
+        run: |
+          (cd app && npm install --no-audit --no-fund)
+          npm run app:build
+          npm run extension:build
+          test -f share/datalayer/reactor/apps/boards/index.html
+          test -f share/datalayer/reactor/extensions/boards/remoteEntry.js
+
+  python:
+    name: Python ${{ matrix.python-version }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ['3.11', '3.13']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+      - name: Install
+        # The JavaScript halves are the other job's; an editable install
+        # never builds them (hatch_build.py), and the tests do not need them.
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[test]"
+      - name: Test
+        run: python -m pytest tests -q
+      - name: The command and the entry points
+        run: |
+          boards --help
+          python -c "from datalayer_boards import __version__; print(__version__)"

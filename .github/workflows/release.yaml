@@ -1,0 +1,247 @@
+# Copyright (c) 2022-2026 Datalayer, Inc.
+#
+# Datalayer License
+
+# Publishes the release a tag names: @datalayer/boards to npm, and the wheel
+# and sdist of datalayer-boards to PyPI, with no stored token. Both
+# registries trust this workflow file (OIDC trusted publishing, through the
+# `npm` and `pypi` environments). Every package carries the same version
+# (datalayer_boards/__version__.py and the package.json copies; `make
+# bump-patch` moves them together), which the tag must name; a package
+# already published at that version is skipped, so a re-run after a partial
+# release publishes the rest. The two halves are built by two jobs: one that
+# fails does not hold the other back. @datalayer/boards-app is private and
+# travels inside the wheel. See RELEASE.md.
+
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  # The reactor checked out beside this repository, as ../reactor: the
+  # TypeScript configuration resolves `@datalayer/reactor` from there.
+  REACTOR_REF: v1.5.5
+
+jobs:
+  plan:
+    name: What the tag releases
+    runs-on: ubuntu-latest
+    outputs:
+      npm: ${{ steps.plan.outputs.npm }}
+      python: ${{ steps.plan.outputs.python }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Check the tag names the version every package carries
+        run: |
+          set -euo pipefail
+          tag="${GITHUB_REF_NAME#v}"
+          py_version="$(sed -n 's/^__version__ = "\(.*\)"$/\1/p' datalayer_boards/__version__.py)"
+          echo "tag=$tag datalayer-boards=$py_version"
+          test "$tag" = "$py_version"
+          for pkg in . app; do
+            name="$(node -p "require('./$pkg/package.json').name")"
+            version="$(node -p "require('./$pkg/package.json').version")"
+            echo "tag=$tag $name=$version"
+            test "$tag" = "$version"
+          done
+      - name: Find what is not published yet
+        id: plan
+        run: |
+          set -euo pipefail
+          version="${GITHUB_REF_NAME#v}"
+          if npm view "@datalayer/boards@$version" version >/dev/null 2>&1; then
+            echo "npm: @datalayer/boards@$version is already published, skipping"
+            echo "npm=" >> "$GITHUB_OUTPUT"
+          else
+            echo "npm: @datalayer/boards@$version will be published"
+            echo "npm=yes" >> "$GITHUB_OUTPUT"
+          fi
+          status="$(curl -sL -o /dev/null -w '%{http_code}' "https://pypi.org/pypi/datalayer-boards/$version/json")"
+          if [ "$status" = "200" ]; then
+            echo "PyPI: datalayer-boards $version is already published, skipping"
+            echo "python=" >> "$GITHUB_OUTPUT"
+          else
+            echo "PyPI: datalayer-boards $version will be published"
+            echo "python=yes" >> "$GITHUB_OUTPUT"
+          fi
+
+  build-npm:
+    name: Build and test @datalayer/boards
+    needs: plan
+    if: needs.plan.outputs.npm != ''
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: boards
+      - uses: actions/checkout@v4
+        with:
+          repository: datalayer/reactor
+          ref: ${{ env.REACTOR_REF }}
+          path: reactor
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Build the reactor beside this repository
+        working-directory: reactor
+        run: |
+          npm install --no-audit --no-fund
+          npm run build
+      - name: Type-check, build and test
+        working-directory: boards
+        run: |
+          set -euo pipefail
+          npm install --no-audit --no-fund
+          npm run typecheck
+          npm run build:lib
+          npm test
+      - name: Pack
+        working-directory: boards
+        run: |
+          set -euo pipefail
+          mkdir -p dist-npm
+          npm pack --pack-destination dist-npm
+          ls -la dist-npm
+      - uses: actions/upload-artifact@v4
+        with:
+          name: npm
+          path: boards/dist-npm/*.tgz
+
+  npm:
+    needs: [plan, build-npm]
+    if: needs.plan.outputs.npm != ''
+    runs-on: ubuntu-latest
+    environment: npm
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          registry-url: 'https://registry.npmjs.org'
+      # Trusted publishing needs npm 11.5.1 or later.
+      - run: npm install -g npm@^11.5.1 && npm --version
+      - uses: actions/download-artifact@v4
+        with:
+          name: npm
+          path: dist
+      - name: Publish
+        run: |
+          set -euo pipefail
+          for tarball in dist/*.tgz; do
+            # "./": npm reads a bare "dist/x.tgz" as the GitHub shorthand
+            # github:dist/x.tgz and refuses to fetch it (EALLOWGIT).
+            npm publish "./$tarball" --provenance --access public
+          done
+
+  build-python:
+    name: Build and test datalayer-boards, its interface inside
+    needs: plan
+    if: needs.plan.outputs.python != ''
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: boards
+      - uses: actions/checkout@v4
+        with:
+          repository: datalayer/reactor
+          ref: ${{ env.REACTOR_REF }}
+          path: reactor
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Test the Python package
+        working-directory: boards
+        run: |
+          set -euo pipefail
+          python -m pip install --upgrade pip build
+          python -m pip install -e ".[test]"
+          python -m pytest tests -q
+      - name: Build the reactor beside this repository
+        working-directory: reactor
+        run: |
+          npm install --no-audit --no-fund
+          npm run build
+      - name: Build the interface and the container (what the wheel carries)
+        working-directory: boards
+        run: |
+          set -euo pipefail
+          npm install --no-audit --no-fund
+          npm run build:lib
+          (cd app && npm install --no-audit --no-fund)
+          npm run app:build
+          npm run extension:build
+          test -f share/datalayer/reactor/apps/boards/index.html
+          test -f share/datalayer/reactor/extensions/boards/remoteEntry.js
+      - name: Build the wheel and the sdist
+        working-directory: boards
+        run: |
+          set -euo pipefail
+          # share/ is built above, so hatch_build.py has nothing to build.
+          python -m build --sdist --wheel --outdir dist-py .
+          ls -la dist-py
+          python - <<'PY'
+          import glob, zipfile
+          names = zipfile.ZipFile(glob.glob("dist-py/*.whl")[0]).namelist()
+          assert any(n.endswith("apps/boards/index.html") for n in names), "the wheel lacks the interface"
+          assert any(n.endswith("extensions/boards/remoteEntry.js") for n in names), "the wheel lacks the container"
+          print("the wheel carries the interface and the container")
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: python
+          path: boards/dist-py/*
+
+  pypi:
+    needs: [plan, build-python]
+    if: needs.plan.outputs.python != ''
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: python
+          path: dist
+      - uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          skip-existing: true
+
+  release:
+    name: GitHub release
+    needs: [plan, npm, pypi]
+    if: always() && needs.plan.result == 'success' && needs.npm.result != 'failure' && needs.pypi.result != 'failure' && (needs.npm.result == 'success' || needs.pypi.result == 'success')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Create the release with generated notes
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 && exit 0
+          gh release create "$GITHUB_REF_NAME" --title "Release $version" --generate-notes \
+            --notes "- [npm @datalayer/boards](https://www.npmjs.com/package/@datalayer/boards/v/$version)
+          - [PyPI datalayer-boards](https://pypi.org/project/datalayer-boards/$version/)"
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -186,7 +186,22 @@ const roomOf = async (id: string): Promise<{ room: BoardRoom; seed?: BoardSpec; 
     if (!space.door) {
       return { room: localBoardRoom({ spec, readOnly: !space.request.content.write }), owned: true };
     }
-    const options = boardRoomOptionsOf(space.door, { id: space.request.id, user: user() });
+    const who = spaceRooms?.user();
+    if (!who) {
+      throw new Error('Sign in to open this board in its room.');
+    }
+    const rooms = spaceRooms as SpaceBoardRooms;
+    let first: BoardDoorAnswer | undefined = space.door;
+    const options = boardRoomOptionsOf(space.door, {
+      id: space.request.id,
+      user: who,
+      // Asked again each time the room reconnects: a token may have expired.
+      token: async () => {
+        const answer = first ?? (await rooms.door(space.request.id));
+        first = undefined;
+        return answer.token;
+      },
+    });
     return { room: await joinBoardRoom(options), seed: spec, owned: true };
   }
   if (backendUrl === undefined) {
@@ -207,7 +222,26 @@ const roomOf = async (id: string): Promise<{ room: BoardRoom; seed?: BoardSpec; 
     throw await said(answer, `The room of ${id} could not be found`);
   }
   const spec = checkedBoard(((await board.json()) as ServerRecord).spec);
-  const options = boardRoomOptionsOf(await answer.json(), { id, user: user(), door });
+  let first: unknown | undefined = await answer.json();
+  const who = user();
+  const options = boardRoomOptionsOf(first, {
+    id,
+    user: who,
+    door,
+    // Asked again each time the room reconnects: a server started again gives another token.
+    token: async () => {
+      let said: unknown = first;
+      first = undefined;
+      if (said === undefined) {
+        const again = await fetch(door, { headers: { Accept: 'application/json' } });
+        if (!again.ok) {
+          throw new Error(`The door of the board ${id} answered ${again.status}.`);
+        }
+        said = await again.json();
+      }
+      return boardRoomOptionsOf(said, { id, user: who, door }).token as string;
+    },
+  });
   return { room: await joinBoardRoom(options), seed: spec, owned: true };
 };
 

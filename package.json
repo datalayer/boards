@@ -1,6 +1,6 @@
 {
   "name": "@datalayer/boards",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "repository": {
     "type": "git",
     "url": "https://github.com/datalayer/boards.git"
@@ -42,9 +42,14 @@
     "loro"
   ],
   "scripts": {
-    "build": "npm run build:lib",
+    "app:build": "(test -d app/node_modules || npm install --prefix app --no-audit --no-fund) && npm run build --prefix app",
+    "app:dev": "npm run dev --prefix app",
+    "build": "npm run build:lib && npm run app:build",
+    "build:all": "npm run build && npm run extension:build",
     "build:lib": "tsc -p tsconfig.json",
     "clean": "rm -rf lib",
+    "extension:build": "rsbuild build -c extension/rsbuild.config.ts",
+    "extension:dev": "rsbuild dev -c extension/rsbuild.config.ts",
     "generate": "node scripts/generate.mjs",
     "prebuild": "npm run generate",
     "prebuild:lib": "npm run generate",
@@ -54,12 +59,12 @@
     "watch:lib": "tsc -w -p tsconfig.json"
   },
   "dependencies": {
-    "@datalayer/loro-sync": "^2.5.0",
     "loro-crdt": "^1.21.3",
     "yaml": "^2.9.1"
   },
   "peerDependencies": {
     "@datalayer/icons-react": "^1.0.9",
+    "@datalayer/loro-sync": ">=2.5.0",
     "@datalayer/primer-addons": "^1.0.65",
     "@datalayer/reactor": "^1.5.5",
     "@primer/octicons-react": ">=19.42.0",
@@ -67,7 +72,15 @@
     "react": ">=18",
     "react-dom": ">=18"
   },
+  "peerDependenciesMeta": {
+    "@datalayer/loro-sync": {
+      "optional": true
+    }
+  },
   "devDependencies": {
+    "@module-federation/rsbuild-plugin": "^2.9.0",
+    "@rsbuild/core": "^2.2.1",
+    "@rsbuild/plugin-react": "^1.4.6",
     "@types/node": "^24",
     "@types/react": "19.2.18",
     "@types/react-dom": "19.2.5",

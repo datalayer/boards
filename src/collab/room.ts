@@ -35,10 +35,9 @@ export const joinBoardRoom = async (options: BoardRoomOptions): Promise<JoinedBo
   if (!options.url || !options.id) {
     throw new Error("A board's room needs its address: `url` and `id`.");
   }
+  // An optional peer, loaded when the first room is joined: 2.5.0 or later knows the kind `board`.
   const { joinRoom } = await import('@datalayer/loro-sync');
-  // The kind is named by its word: `@datalayer/loro-sync` knows the kind `board` from 2.5.0 on, and refuses it before.
-  const join = joinRoom as unknown as (options: BoardRoomOptions & { kind: string }) => JoinedBoardRoom;
-  return join({ ...options, kind: KIND });
+  return joinRoom({ ...options, kind: KIND }) as JoinedBoardRoom;
 };
 
 /** What a door answers for a board: where its room is, and what the person may do in it. */
