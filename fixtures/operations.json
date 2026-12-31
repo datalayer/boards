@@ -1,0 +1,1153 @@
+[
+  {
+    "op": "create_card",
+    "args": {
+      "column": "in progress",
+      "title": " Ship ",
+      "tags": [
+        "a",
+        "a",
+        " b "
+      ]
+    },
+    "board": {
+      "title": "Product launch",
+      "columns": [
+        [
+          "Backlog",
+          [
+            "Decide the pricing page",
+            "Record the demo video"
+          ]
+        ],
+        [
+          "In progress",
+          [
+            "Sync rooms for boards",
+            "Ship"
+          ]
+        ],
+        [
+          "Review",
+          [
+            "Write the user guide"
+          ]
+        ],
+        [
+          "Done",
+          [
+            "Pick a name"
+          ]
+        ]
+      ]
+    }
+  },
+  {
+    "op": "create_card",
+    "args": {
+      "column": "Backlog",
+      "title": "First",
+      "position": "top"
+    },
+    "board": {
+      "title": "Product launch",
+      "columns": [
+        [
+          "Backlog",
+          [
+            "First",
+            "Decide the pricing page",
+            "Record the demo video"
+          ]
+        ],
+        [
+          "In progress",
+          [
+            "Sync rooms for boards"
+          ]
+        ],
+        [
+          "Review",
+          [
+            "Write the user guide"
+          ]
+        ],
+        [
+          "Done",
+          [
+            "Pick a name"
+          ]
+        ]
+      ]
+    }
+  },
+  {
+    "op": "create_card",
+    "args": {
+      "column": "backlog",
+      "title": "Second",
+      "position": 2
+    },
+    "board": {
+      "title": "Product launch",
+      "columns": [
+        [
+          "Backlog",
+          [
+            "Decide the pricing page",
+            "Second",
+            "Record the demo video"
+          ]
+        ],
+        [
+          "In progress",
+          [
+            "Sync rooms for boards"
+          ]
+        ],
+        [
+          "Review",
+          [
+            "Write the user guide"
+          ]
+        ],
+        [
+          "Done",
+          [
+            "Pick a name"
+          ]
+        ]
+      ]
+    }
+  },
+  {
+    "op": "create_card",
+    "args": {
+      "column": "Shipped",
+      "title": "X"
+    },
+    "refused": "There is no column \"Shipped\". The columns are: Backlog, In progress, Review, Done."
+  },
+  {
+    "op": "create_card",
+    "args": {
+      "column": "Done",
+      "title": "  "
+    },
+    "refused": "A card's `title` is a text, not empty."
+  },
+  {
+    "op": "create_card",
+    "args": {
+      "column": "Done",
+      "title": "X",
+      "position": 9
+    },
+    "refused": "There is no position 9: \"Done\" has room for 2 at most."
+  },
+  {
+    "op": "create_card",
+    "args": {
+      "column": "Done",
+      "title": "X",
+      "position": "middle"
+    },
+    "refused": "A position is `top`, `bottom` or a number from 1: 'middle' is none of them."
+  },
+  {
+    "op": "create_card",
+    "args": {
+      "column": "Done",
+      "title": "X",
+      "tags": "urgent"
+    },
+    "refused": "`tags` is a list of texts."
+  },
+  {
+    "op": "create_card",
+    "args": {
+      "column": null,
+      "title": "X"
+    },
+    "refused": "Which column? The columns are: Backlog, In progress, Review, Done."
+  },
+  {
+    "op": "update_card",
+    "args": {
+      "card": "card-video",
+      "title": "Film the demo"
+    },
+    "board": {
+      "title": "Product launch",
+      "columns": [
+        [
+          "Backlog",
+          [
+            "Decide the pricing page",
+            "Film the demo"
+          ]
+        ],
+        [
+          "In progress",
+          [
+            "Sync rooms for boards"
+          ]
+        ],
+        [
+          "Review",
+          [
+            "Write the user guide"
+          ]
+        ],
+        [
+          "Done",
+          [
+            "Pick a name"
+          ]
+        ]
+      ]
+    }
+  },
+  {
+    "op": "update_card",
+    "args": {
+      "card": "Record the demo video",
+      "description": "Two minutes."
+    },
+    "board": {
+      "title": "Product launch",
+      "columns": [
+        [
+          "Backlog",
+          [
+            "Decide the pricing page",
+            "Record the demo video"
+          ]
+        ],
+        [
+          "In progress",
+          [
+            "Sync rooms for boards"
+          ]
+        ],
+        [
+          "Review",
+          [
+            "Write the user guide"
+          ]
+        ],
+        [
+          "Done",
+          [
+            "Pick a name"
+          ]
+        ]
+      ]
+    }
+  },
+  {
+    "op": "update_card",
+    "args": {
+      "card": "card-video"
+    },
+    "refused": "Nothing to change: pass `title`, `description`, `tags` or `assignees`."
+  },
+  {
+    "op": "update_card",
+    "args": {
+      "card": "card-nope",
+      "title": "X"
+    },
+    "refused": "There is no card \"card-nope\"."
+  },
+  {
+    "op": "update_card",
+    "args": {
+      "card": null,
+      "title": "X"
+    },
+    "refused": "Which card? Pass its id, or its title."
+  },
+  {
+    "op": "update_card",
+    "args": {
+      "card": "card-video",
+      "description": 3
+    },
+    "refused": "A card's `description` is a text."
+  },
+  {
+    "op": "set_tags",
+    "args": {
+      "card": "card-video",
+      "tags": [
+        "video"
+      ]
+    },
+    "board": {
+      "title": "Product launch",
+      "columns": [
+        [
+          "Backlog",
+          [
+            "Decide the pricing page",
+            "Record the demo video"
+          ]
+        ],
+        [
+          "In progress",
+          [
+            "Sync rooms for boards"
+          ]
+        ],
+        [
+          "Review",
+          [
+            "Write the user guide"
+          ]
+        ],
+        [
+          "Done",
+          [
+            "Pick a name"
+          ]
+        ]
+      ]
+    }
+  },
+  {
+    "op": "set_tags",
+    "args": {
+      "card": "card-video"
+    },
+    "refused": "Pass `tags`: the card's tags, all of them (an empty list removes them)."
+  },
+  {
+    "op": "set_tags",
+    "args": {
+      "card": "card-video",
+      "tags": [
+        ""
+      ]
+    },
+    "refused": "Each of `tags` is a text of 1 to 50 characters."
+  },
+  {
+    "op": "delete_card",
+    "args": {
+      "card": "card-video"
+    },
+    "board": {
+      "title": "Product launch",
+      "columns": [
+        [
+          "Backlog",
+          [
+            "Decide the pricing page"
+          ]
+        ],
+        [
+          "In progress",
+          [
+            "Sync rooms for boards"
+          ]
+        ],
+        [
+          "Review",
+          [
+            "Write the user guide"
+          ]
+        ],
+        [
+          "Done",
+          [
+            "Pick a name"
+          ]
+        ]
+      ]
+    }
+  },
+  {
+    "op": "delete_card",
+    "args": {
+      "card": "nothing like it"
+    },
+    "refused": "There is no card \"nothing like it\"."
+  },
+  {
+    "op": "move_card",
+    "args": {
+      "card": "card-pricing",
+      "column": "Done"
+    },
+    "board": {
+      "title": "Product launch",
+      "columns": [
+        [
+          "Backlog",
+          [
+            "Record the demo video"
+          ]
+        ],
+        [
+          "In progress",
+          [
+            "Sync rooms for boards"
+          ]
+        ],
+        [
+          "Review",
+          [
+            "Write the user guide"
+          ]
+        ],
+        [
+          "Done",
+          [
+            "Pick a name",
+            "Decide the pricing page"
+          ]
+        ]
+      ]
+    }
+  },
+  {
+    "op": "move_card",
+    "args": {
+      "card": "card-pricing",
+      "column": "done",
+      "position": "top"
+    },
+    "board": {
+      "title": "Product launch",
+      "columns": [
+        [
+          "Backlog",
+          [
+            "Record the demo video"
+          ]
+        ],
+        [
+          "In progress",
+          [
+            "Sync rooms for boards"
+          ]
+        ],
+        [
+          "Review",
+          [
+            "Write the user guide"
+          ]
+        ],
+        [
+          "Done",
+          [
+            "Decide the pricing page",
+            "Pick a name"
+          ]
+        ]
+      ]
+    }
+  },
+  {
+    "op": "move_card",
+    "args": {
+      "card": "card-pricing",
+      "column": "Backlog",
+      "position": "bottom"
+    },
+    "board": {
+      "title": "Product launch",
+      "columns": [
+        [
+          "Backlog",
+          [
+            "Record the demo video",
+            "Decide the pricing page"
+          ]
+        ],
+        [
+          "In progress",
+          [
+            "Sync rooms for boards"
+          ]
+        ],
+        [
+          "Review",
+          [
+            "Write the user guide"
+          ]
+        ],
+        [
+          "Done",
+          [
+            "Pick a name"
+          ]
+        ]
+      ]
+    }
+  },
+  {
+    "op": "move_card",
+    "args": {
+      "card": "card-pricing",
+      "column": "Later"
+    },
+    "refused": "There is no column \"Later\". The columns are: Backlog, In progress, Review, Done."
+  },
+  {
+    "op": "move_card",
+    "args": {
+      "card": "card-pricing",
+      "column": "Done",
+      "position": 0
+    },
+    "refused": "A position is `top`, `bottom` or a number from 1: 0 is none of them."
+  },
+  {
+    "op": "move_card_right",
+    "args": {
+      "card": "card-pricing"
+    },
+    "board": {
+      "title": "Product launch",
+      "columns": [
+        [
+          "Backlog",
+          [
+            "Record the demo video"
+          ]
+        ],
+        [
+          "In progress",
+          [
+            "Sync rooms for boards",
+            "Decide the pricing page"
+          ]
+        ],
+        [
+          "Review",
+          [
+            "Write the user guide"
+          ]
+        ],
+        [
+          "Done",
+          [
+            "Pick a name"
+          ]
+        ]
+      ]
+    }
+  },
+  {
+    "op": "move_card_right",
+    "args": {
+      "card": "card-name"
+    },
+    "refused": "\"Pick a name\" is in \"Done\", and there is no column on its right. The columns are: Backlog, In progress, Review, Done."
+  },
+  {
+    "op": "move_card_left",
+    "args": {
+      "card": "card-sync"
+    },
+    "board": {
+      "title": "Product launch",
+      "columns": [
+        [
+          "Backlog",
+          [
+            "Decide the pricing page",
+            "Record the demo video",
+            "Sync rooms for boards"
+          ]
+        ],
+        [
+          "In progress",
+          []
+        ],
+        [
+          "Review",
+          [
+            "Write the user guide"
+          ]
+        ],
+        [
+          "Done",
+          [
+            "Pick a name"
+          ]
+        ]
+      ]
+    }
+  },
+  {
+    "op": "move_card_left",
+    "args": {
+      "card": "card-pricing"
+    },
+    "refused": "\"Decide the pricing page\" is in \"Backlog\", and there is no column on its left. The columns are: Backlog, In progress, Review, Done."
+  },
+  {
+    "op": "reorder_card",
+    "args": {
+      "card": "card-video",
+      "position": "top"
+    },
+    "board": {
+      "title": "Product launch",
+      "columns": [
+        [
+          "Backlog",
+          [
+            "Record the demo video",
+            "Decide the pricing page"
+          ]
+        ],
+        [
+          "In progress",
+          [
+            "Sync rooms for boards"
+          ]
+        ],
+        [
+          "Review",
+          [
+            "Write the user guide"
+          ]
+        ],
+        [
+          "Done",
+          [
+            "Pick a name"
+          ]
+        ]
+      ]
+    }
+  },
+  {
+    "op": "reorder_card",
+    "args": {
+      "card": "card-pricing",
+      "position": "bottom"
+    },
+    "board": {
+      "title": "Product launch",
+      "columns": [
+        [
+          "Backlog",
+          [
+            "Record the demo video",
+            "Decide the pricing page"
+          ]
+        ],
+        [
+          "In progress",
+          [
+            "Sync rooms for boards"
+          ]
+        ],
+        [
+          "Review",
+          [
+            "Write the user guide"
+          ]
+        ],
+        [
+          "Done",
+          [
+            "Pick a name"
+          ]
+        ]
+      ]
+    }
+  },
+  {
+    "op": "reorder_card",
+    "args": {
+      "card": "card-video"
+    },
+    "refused": "Where to? Pass `position`: `top`, `bottom` or a number from 1."
+  },
+  {
+    "op": "reorder_card",
+    "args": {
+      "card": "card-video",
+      "position": 12
+    },
+    "refused": "There is no position 12: its column has room for 2 at most."
+  },
+  {
+    "op": "add_comment",
+    "args": {
+      "card": "card-video",
+      "text": "Looks good.",
+      "author": "Ada"
+    },
+    "board": {
+      "title": "Product launch",
+      "columns": [
+        [
+          "Backlog",
+          [
+            "Decide the pricing page",
+            "Record the demo video"
+          ]
+        ],
+        [
+          "In progress",
+          [
+            "Sync rooms for boards"
+          ]
+        ],
+        [
+          "Review",
+          [
+            "Write the user guide"
+          ]
+        ],
+        [
+          "Done",
+          [
+            "Pick a name"
+          ]
+        ]
+      ]
+    }
+  },
+  {
+    "op": "add_comment",
+    "args": {
+      "card": "card-video",
+      "text": "",
+      "author": "Ada"
+    },
+    "refused": "A comment's `text` is a text, not empty."
+  },
+  {
+    "op": "add_comment",
+    "args": {
+      "card": "card-video",
+      "text": "Fine.",
+      "author": ""
+    },
+    "refused": "A comment's `author` is a text, not empty."
+  },
+  {
+    "op": "add_column",
+    "args": {
+      "name": "Blocked"
+    },
+    "board": {
+      "title": "Product launch",
+      "columns": [
+        [
+          "Backlog",
+          [
+            "Decide the pricing page",
+            "Record the demo video"
+          ]
+        ],
+        [
+          "In progress",
+          [
+            "Sync rooms for boards"
+          ]
+        ],
+        [
+          "Review",
+          [
+            "Write the user guide"
+          ]
+        ],
+        [
+          "Done",
+          [
+            "Pick a name"
+          ]
+        ],
+        [
+          "Blocked",
+          []
+        ]
+      ]
+    }
+  },
+  {
+    "op": "add_column",
+    "args": {
+      "name": "Blocked",
+      "position": 1
+    },
+    "board": {
+      "title": "Product launch",
+      "columns": [
+        [
+          "Blocked",
+          []
+        ],
+        [
+          "Backlog",
+          [
+            "Decide the pricing page",
+            "Record the demo video"
+          ]
+        ],
+        [
+          "In progress",
+          [
+            "Sync rooms for boards"
+          ]
+        ],
+        [
+          "Review",
+          [
+            "Write the user guide"
+          ]
+        ],
+        [
+          "Done",
+          [
+            "Pick a name"
+          ]
+        ]
+      ]
+    }
+  },
+  {
+    "op": "add_column",
+    "args": {
+      "name": "done"
+    },
+    "refused": "There is already a column \"done\". The columns are: Backlog, In progress, Review, Done."
+  },
+  {
+    "op": "add_column",
+    "args": {
+      "name": "Blocked",
+      "position": 7
+    },
+    "refused": "There is no position 7: the board has room for 5 at most."
+  },
+  {
+    "op": "rename_column",
+    "args": {
+      "column": "In progress",
+      "name": "Doing"
+    },
+    "board": {
+      "title": "Product launch",
+      "columns": [
+        [
+          "Backlog",
+          [
+            "Decide the pricing page",
+            "Record the demo video"
+          ]
+        ],
+        [
+          "Doing",
+          [
+            "Sync rooms for boards"
+          ]
+        ],
+        [
+          "Review",
+          [
+            "Write the user guide"
+          ]
+        ],
+        [
+          "Done",
+          [
+            "Pick a name"
+          ]
+        ]
+      ]
+    }
+  },
+  {
+    "op": "rename_column",
+    "args": {
+      "column": "In progress",
+      "name": "Done"
+    },
+    "refused": "There is already a column \"Done\". The columns are: Backlog, In progress, Review, Done."
+  },
+  {
+    "op": "rename_column",
+    "args": {
+      "column": "Nope",
+      "name": "Doing"
+    },
+    "refused": "There is no column \"Nope\". The columns are: Backlog, In progress, Review, Done."
+  },
+  {
+    "op": "move_column",
+    "args": {
+      "column": "Done",
+      "position": "left"
+    },
+    "board": {
+      "title": "Product launch",
+      "columns": [
+        [
+          "Backlog",
+          [
+            "Decide the pricing page",
+            "Record the demo video"
+          ]
+        ],
+        [
+          "In progress",
+          [
+            "Sync rooms for boards"
+          ]
+        ],
+        [
+          "Done",
+          [
+            "Pick a name"
+          ]
+        ],
+        [
+          "Review",
+          [
+            "Write the user guide"
+          ]
+        ]
+      ]
+    }
+  },
+  {
+    "op": "move_column",
+    "args": {
+      "column": "Backlog",
+      "position": "last"
+    },
+    "board": {
+      "title": "Product launch",
+      "columns": [
+        [
+          "In progress",
+          [
+            "Sync rooms for boards"
+          ]
+        ],
+        [
+          "Review",
+          [
+            "Write the user guide"
+          ]
+        ],
+        [
+          "Done",
+          [
+            "Pick a name"
+          ]
+        ],
+        [
+          "Backlog",
+          [
+            "Decide the pricing page",
+            "Record the demo video"
+          ]
+        ]
+      ]
+    }
+  },
+  {
+    "op": "move_column",
+    "args": {
+      "column": "Review",
+      "position": 1
+    },
+    "board": {
+      "title": "Product launch",
+      "columns": [
+        [
+          "Review",
+          [
+            "Write the user guide"
+          ]
+        ],
+        [
+          "Backlog",
+          [
+            "Decide the pricing page",
+            "Record the demo video"
+          ]
+        ],
+        [
+          "In progress",
+          [
+            "Sync rooms for boards"
+          ]
+        ],
+        [
+          "Done",
+          [
+            "Pick a name"
+          ]
+        ]
+      ]
+    }
+  },
+  {
+    "op": "move_column",
+    "args": {
+      "column": "Done",
+      "position": "right"
+    },
+    "refused": "\"Done\" is already the last column."
+  },
+  {
+    "op": "move_column",
+    "args": {
+      "column": "Backlog",
+      "position": "left"
+    },
+    "refused": "\"Backlog\" is already the first column."
+  },
+  {
+    "op": "move_column",
+    "args": {
+      "column": "Done"
+    },
+    "refused": "Where to? Pass `position`: `left`, `right`, `first`, `last` or a number from 1."
+  },
+  {
+    "op": "delete_column",
+    "args": {
+      "column": "Backlog",
+      "move_cards_to": "Done"
+    },
+    "board": {
+      "title": "Product launch",
+      "columns": [
+        [
+          "In progress",
+          [
+            "Sync rooms for boards"
+          ]
+        ],
+        [
+          "Review",
+          [
+            "Write the user guide"
+          ]
+        ],
+        [
+          "Done",
+          [
+            "Pick a name",
+            "Decide the pricing page",
+            "Record the demo video"
+          ]
+        ]
+      ]
+    }
+  },
+  {
+    "op": "delete_column",
+    "args": {
+      "column": "Backlog",
+      "delete_cards": true
+    },
+    "board": {
+      "title": "Product launch",
+      "columns": [
+        [
+          "In progress",
+          [
+            "Sync rooms for boards"
+          ]
+        ],
+        [
+          "Review",
+          [
+            "Write the user guide"
+          ]
+        ],
+        [
+          "Done",
+          [
+            "Pick a name"
+          ]
+        ]
+      ]
+    }
+  },
+  {
+    "op": "delete_column",
+    "args": {
+      "column": "Backlog"
+    },
+    "refused": "\"Backlog\" holds 2 cards. Say where they go with `move_cards_to`, or pass `delete_cards: true`."
+  },
+  {
+    "op": "delete_column",
+    "args": {
+      "column": "Backlog",
+      "move_cards_to": "Backlog"
+    },
+    "refused": "The cards of \"Backlog\" cannot stay in the column that is removed."
+  },
+  {
+    "op": "delete_column",
+    "args": {
+      "column": "Backlog",
+      "move_cards_to": "Nowhere"
+    },
+    "refused": "There is no column \"Nowhere\". The columns are: Backlog, In progress, Review, Done."
+  },
+  {
+    "op": "update_board",
+    "args": {
+      "title": "Launch, again"
+    },
+    "board": {
+      "title": "Launch, again",
+      "columns": [
+        [
+          "Backlog",
+          [
+            "Decide the pricing page",
+            "Record the demo video"
+          ]
+        ],
+        [
+          "In progress",
+          [
+            "Sync rooms for boards"
+          ]
+        ],
+        [
+          "Review",
+          [
+            "Write the user guide"
+          ]
+        ],
+        [
+          "Done",
+          [
+            "Pick a name"
+          ]
+        ]
+      ]
+    }
+  },
+  {
+    "op": "update_board",
+    "args": {},
+    "refused": "Nothing to change: pass `title` or `description`."
+  },
+  {
+    "op": "update_board",
+    "args": {
+      "title": ""
+    },
+    "refused": "A board's `title` is a text, not empty."
+  }
+]

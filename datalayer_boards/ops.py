@@ -238,6 +238,8 @@ def update_card(
 
 
 def set_tags(spec: Spec, card: Any, tags: Any) -> tuple[Spec, str]:
+    if tags is None:
+        raise BoardRefusal("Pass `tags`: the card's tags, all of them (an empty list removes them).")
     return update_card(spec, card, tags=tags)
 
 

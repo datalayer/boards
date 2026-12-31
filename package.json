@@ -1,0 +1,79 @@
+{
+  "name": "@datalayer/boards",
+  "version": "1.0.1",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/datalayer/boards.git"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "description": "Boards described as data: columns and cards in a YAML file, a board to drag cards on, edited by several people at once, and the Reactor plugin that lists, opens and creates boards in any Reactor shell.",
+  "license": "SEE LICENSE IN LICENSE",
+  "type": "module",
+  "main": "lib/index.js",
+  "types": "lib/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./lib/index.d.ts",
+      "import": "./lib/index.js"
+    },
+    "./collab": {
+      "types": "./lib/collab/index.d.ts",
+      "import": "./lib/collab/index.js"
+    }
+  },
+  "files": [
+    "lib"
+  ],
+  "keywords": [
+    "datalayer",
+    "reactor",
+    "boards",
+    "kanban",
+    "loro"
+  ],
+  "scripts": {
+    "build": "npm run build:lib",
+    "build:lib": "tsc -p tsconfig.json",
+    "clean": "rm -rf lib",
+    "generate": "node scripts/generate.mjs",
+    "prebuild": "npm run generate",
+    "prebuild:lib": "npm run generate",
+    "prewatch:lib": "npm run generate",
+    "test": "vitest run",
+    "typecheck": "npm run generate && tsc -p tsconfig.typecheck.json",
+    "watch:lib": "tsc -w -p tsconfig.json"
+  },
+  "dependencies": {
+    "@datalayer/loro-sync": "^2.5.0",
+    "loro-crdt": "^1.21.3",
+    "yaml": "^2.9.1"
+  },
+  "peerDependencies": {
+    "@datalayer/icons-react": "^1.0.9",
+    "@datalayer/primer-addons": "^1.0.65",
+    "@datalayer/reactor": "^1.5.5",
+    "@primer/octicons-react": ">=19.42.0",
+    "@primer/react": "^37.31.0",
+    "react": ">=18",
+    "react-dom": ">=18"
+  },
+  "devDependencies": {
+    "@types/node": "^24",
+    "@types/react": "19.2.18",
+    "@types/react-dom": "19.2.5",
+    "jsdom": "^26.0.0",
+    "react": "19.2.8",
+    "react-dom": "19.2.8",
+    "typescript": "5.9.3",
+    "vitest": "^3.2.4"
+  },
+  "typesVersions": {
+    "*": {
+      "collab": [
+        "lib/collab/index.d.ts"
+      ]
+    }
+  }
+}
