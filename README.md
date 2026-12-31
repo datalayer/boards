@@ -88,12 +88,17 @@ an agent beside the board. The agent gets a code sandbox (a Jupyter kernel in
 the folder the command runs in; `--no-sandbox` to leave it out) and an MCP
 server at `/mcp` with the file tools of that folder.
 
-The store keeps a lock (`.boards.lock`), backups (`.backups/`) and the rooms
-of open boards (`.rooms/`) in the folder of boards, unless a state directory
-is named: `boards server --state-dir <dir>`, or `DATALAYER_BOARDS_STATE_DIR`
-for every command. With one, the folder holds its `.board` files and nothing
-else, which suits a folder under version control. Name the same state
-directory to every command on a folder: the lock is there.
+The store keeps backups (`.backups/`) and the rooms of open boards
+(`.rooms/`) in the folder of boards, unless a state directory is named:
+`boards server --state-dir <dir>`, or `DATALAYER_BOARDS_STATE_DIR` for every
+command. With one, the folder holds its `.board` files and nothing else,
+which suits a folder under version control.
+
+Every write takes the folder's lock, so two processes on one folder (a
+server, a command, an agent) wait for each other. The lock file is not in
+the folder: it is in `~/.datalayer/locks/boards` (or under
+`DATALAYER_LOCKS_DIR`), named from the folder's real path, so every process
+meets the same one whatever state directory it was given.
 
 An agent outside the page (a terminal, an editor) asks the same server for
 the `boards` toolset, at `/mcp?boards`: `board_list`, `board_read`,

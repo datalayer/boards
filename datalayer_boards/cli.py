@@ -112,7 +112,7 @@ def server(
     state_dir: Optional[Path] = typer.Option(
         None,
         "--state-dir",
-        help="Where the lock, the backups and the rooms are kept (else $DATALAYER_BOARDS_STATE_DIR, else with the boards).",
+        help="Where the backups and the rooms are kept (else $DATALAYER_BOARDS_STATE_DIR, else with the boards).",
     ),
     ui: bool = typer.Option(True, "--ui/--no-ui", help="Serve the built interface at /."),
     open_browser: bool = typer.Option(True, "--open/--no-open", help="Open the interface in a browser."),

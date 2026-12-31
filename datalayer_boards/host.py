@@ -66,7 +66,7 @@ def create_app(
     made unrelated CMS and execution plugins start merely because they shared
     the Python environment.
 
-    ``state_dir`` is where the store keeps its lock, its backups and the rooms
+    ``state_dir`` is where the store keeps its backups and the rooms
     of open boards (``$DATALAYER_BOARDS_STATE_DIR`` when unset, else the boards
     directory): elsewhere, the folder of boards holds board files only.
 

@@ -12,6 +12,9 @@ schema at the top of ``datalayer_boards/model.py``): the server only reads it.
 from __future__ import annotations
 
 import asyncio
+import os
+import subprocess
+import sys
 import threading
 import time
 from pathlib import Path
@@ -25,6 +28,7 @@ from loro_sync.client import RoomClient, RoomRefused
 
 from datalayer_boards import BoardStore, board_of, create_app, load_board, seed_board
 from datalayer_boards.model import BOARD_KIND, BOARD_TREE, board_root
+from datalayer_boards.storage import StoreBusy, directory_lock, lock_path
 from datalayer_boards.rooms import IDENTITY_COLORS, SYNC_PREFIX, BoardRoomStore, local_identity
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -209,8 +213,42 @@ def test_a_state_directory_leaves_the_folder_with_its_board_files_only(tmp_path:
     # The folder holds the board, and nothing the store or the rooms keep.
     assert sorted(path.relative_to(folder).as_posix() for path in folder.rglob("*")) == ["team", "team/launch.board"]
     assert (state / ".rooms" / "board" / "team" / "launch.loro").is_file()
-    assert (state / ".boards.lock").is_file()
+    # The lock is in neither: one place of the person's own, for every process on the folder.
+    assert lock_path(folder).is_file() and folder not in lock_path(folder).parents
+    assert not (state / ".boards.lock").exists()
+    assert lock_path(folder) == lock_path(tmp_path / "state" / ".." / "boards")
     assert boards.backups("team/launch") and all(state in backup.parents for backup in boards.backups("team/launch"))
+
+
+def test_a_process_given_a_state_directory_and_one_given_none_wait_for_each_other(tmp_path: Path) -> None:
+    folder, state = tmp_path / "boards", tmp_path / "state"
+    folder.mkdir()
+    holder = subprocess.Popen(
+        [
+            sys.executable,
+            "-c",
+            "import sys, time; from datalayer_boards.storage import BoardStore\n"
+            "with BoardStore(sys.argv[1], sys.argv[2]).locked():\n    print('held', flush=True); time.sleep(5)",
+            str(folder),
+            str(state),
+        ],
+        stdout=subprocess.PIPE,
+        text=True,
+        env={**os.environ, "PYTHONPATH": str(Path(__file__).resolve().parents[1])},
+    )
+    try:
+        assert holder.stdout is not None and holder.stdout.readline().strip() == "held"
+        started = time.monotonic()
+        with pytest.raises(StoreBusy):
+            # The same folder, reached by another path and with no state directory.
+            with directory_lock(tmp_path / "state" / ".." / "boards", timeout=0.3):
+                pass
+        assert time.monotonic() - started < 2
+    finally:
+        holder.kill()
+        holder.wait()
+    # Nothing was written in the folder for the lock.
+    assert list(folder.iterdir()) == []
 
 
 def test_the_state_directory_is_named_by_the_environment(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
