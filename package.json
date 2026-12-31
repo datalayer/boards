@@ -18,6 +18,14 @@
       "types": "./lib/index.d.ts",
       "import": "./lib/index.js"
     },
+    "./plugin": {
+      "types": "./lib/plugin/index.d.ts",
+      "import": "./lib/plugin/index.js"
+    },
+    "./examples": {
+      "types": "./lib/examples/index.d.ts",
+      "import": "./lib/examples/index.js"
+    },
     "./collab": {
       "types": "./lib/collab/index.d.ts",
       "import": "./lib/collab/index.js"
@@ -71,6 +79,12 @@
   },
   "typesVersions": {
     "*": {
+      "plugin": [
+        "lib/plugin/index.d.ts"
+      ],
+      "examples": [
+        "lib/examples/index.d.ts"
+      ],
       "collab": [
         "lib/collab/index.d.ts"
       ]
