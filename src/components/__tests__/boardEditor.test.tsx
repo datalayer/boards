@@ -100,6 +100,44 @@ describe('a board alone', () => {
     expect(cardsIn('doing')).toEqual(['card-sync', 'card-pricing']);
   });
 
+  it('takes a dragged card anywhere on its height: below a column, on its name, between two', async () => {
+    act(() => root.render(createElement(BoardEditor, { defaultValue: launch() })));
+    await settle();
+    // Four columns of 100, 20 apart; cards of 20 from 40 down.
+    host.querySelectorAll('[data-board-column]').forEach((column, at) => {
+      column.getBoundingClientRect = () => new DOMRect(at * 120, 0, 100, 200);
+      column.querySelectorAll('[data-board-card]').forEach((card, row) => {
+        card.getBoundingClientRect = () => new DOMRect(at * 120, 40 + row * 20, 100, 20);
+      });
+    });
+    const fire = (target: Element, type: string, clientX = 0, clientY = 0): boolean => {
+      const event = new MouseEvent(type, { bubbles: true, cancelable: true, clientX, clientY });
+      Object.defineProperty(event, 'dataTransfer', { value: { setData: () => undefined } });
+      act(() => {
+        target.dispatchEvent(event);
+      });
+      return event.defaultPrevented;
+    };
+    const board = host.querySelector('[data-board-columns]') as Element;
+    const drag = (card: string, x: number, y: number): void => {
+      fire(cardElement(card), 'dragstart');
+      expect(fire(board, 'dragover', x, y)).toBe(true);
+      expect(host.querySelectorAll('[data-board-drop-line]').length).toBe(1);
+      fire(board, 'drop', x, y);
+    };
+    drag('card-pricing', 170, 900);
+    await settle();
+    expect(cardsIn('backlog')).toEqual(['card-video']);
+    expect(cardsIn('doing')).toEqual(['card-sync', 'card-pricing']);
+    drag('card-video', 170, 5);
+    await settle();
+    expect(cardsIn('doing')).toEqual(['card-video', 'card-sync', 'card-pricing']);
+    drag('card-video', 106, 5);
+    await settle();
+    expect(cardsIn('backlog')).toEqual(['card-video']);
+    expect(host.querySelector('[data-board-drop-line]')).toBeNull();
+  });
+
   it('goes from card to card with the arrows', async () => {
     act(() => root.render(createElement(BoardEditor, { defaultValue: launch() })));
     await settle();

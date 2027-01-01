@@ -27,7 +27,7 @@ import type { BoardCollaboration } from '../collab/session';
 import type { CardSpec, ColumnSpec } from '../types';
 import { CARD_TITLE_MAX, COLUMN_NAME_MAX } from '../spec';
 import { BoardCard } from './BoardCard';
-import type { Dragged, DropPlace } from './drop';
+import type { Dragged } from './drop';
 
 export type BoardColumnProps = {
   column: ColumnSpec;
@@ -46,8 +46,6 @@ export type BoardColumnProps = {
   onDelete: (column: string) => void;
   onDragStart: (dragged: Dragged, event: DragEvent<HTMLElement>) => void;
   onDragEnd: () => void;
-  onDragOverCards: (column: string, event: DragEvent<HTMLElement>) => void;
-  onDrop: (event: DragEvent<HTMLElement>) => void;
   onCardKeyDown: (card: string, event: KeyboardEvent<HTMLElement>) => void;
 };
 
@@ -72,8 +70,6 @@ const BoardColumnView = ({
   onDelete,
   onDragStart,
   onDragEnd,
-  onDragOverCards,
-  onDrop,
   onCardKeyDown,
 }: BoardColumnProps): JSX.Element => {
   const [renaming, setRenaming] = useState<string | undefined>();
@@ -218,8 +214,6 @@ const BoardColumnView = ({
         flex="1"
         minHeight={48}
         overflowY="auto"
-        onDragOver={(event: DragEvent<HTMLElement>) => onDragOverCards(column.id, event)}
-        onDrop={onDrop}
       >
         {cards.map(card => (
           <Box key={card.id} display="flex" flexDirection="column" gap={2}>

@@ -28,6 +28,24 @@ export const indexAt = (middles: readonly number[], pointer: number): number => 
   return at < 0 ? middles.length : at;
 };
 
+/**
+ * The item a pointer names among items laid out one after the other, each
+ * from `start` to `end`: the one it is over, else the nearest one. -1 when
+ * there are none.
+ */
+export const nearestAt = (spans: readonly { start: number; end: number }[], pointer: number): number => {
+  let nearest = -1;
+  let least = Infinity;
+  spans.forEach(({ start, end }, at) => {
+    const away = Math.max(start - pointer, pointer - end, 0);
+    if (away < least) {
+      nearest = at;
+      least = away;
+    }
+  });
+  return nearest;
+};
+
 /** The middles of the elements of `list` that match `selector`, `except` left out, along `axis`. */
 export const middlesOf = (list: Element, selector: string, except: string | undefined, axis: 'x' | 'y'): number[] => {
   const middles: number[] = [];

@@ -5,7 +5,7 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import { indexAt, initialsOf, keyFocus, keyMove, tagVariant } from '../drop';
+import { indexAt, initialsOf, keyFocus, keyMove, nearestAt, tagVariant } from '../drop';
 
 describe('where a dragged card lands', () => {
   it('before the first card whose middle is past the pointer', () => {
@@ -13,6 +13,22 @@ describe('where a dragged card lands', () => {
     expect(indexAt([50, 150, 250], 100)).toBe(1);
     expect(indexAt([50, 150, 250], 300)).toBe(3);
     expect(indexAt([], 300)).toBe(0);
+  });
+});
+
+describe('which column a dragged card is for', () => {
+  const columns = [
+    { start: 0, end: 100 },
+    { start: 120, end: 220 },
+  ];
+  it('the one under the pointer, else the nearest: between two columns, before the first, after the last', () => {
+    expect(nearestAt(columns, 50)).toBe(0);
+    expect(nearestAt(columns, 130)).toBe(1);
+    expect(nearestAt(columns, 108)).toBe(0);
+    expect(nearestAt(columns, 115)).toBe(1);
+    expect(nearestAt(columns, -40)).toBe(0);
+    expect(nearestAt(columns, 900)).toBe(1);
+    expect(nearestAt([], 10)).toBe(-1);
   });
 });
 

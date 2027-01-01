@@ -6,6 +6,10 @@
 
 # Changelog
 
+## 1.0.7
+
+- A dragged card can be dropped on the whole height of the board: on a column's name, on *Add a card*, below the column, and between two columns, where the nearest one takes it. Only the cards' own area took it, a narrow strip in an empty column, and the card went back anywhere else.
+
 ## 1.0.6
 
 - The lock of a folder of boards is no longer a file of the folder (`.boards.lock`): it is `~/.datalayer/locks/boards/<a name made from the folder's real path>.lock` (or under `DATALAYER_LOCKS_DIR`). Every process on a folder meets the same lock, whatever state directory it was given: 1.0.5 kept the lock in the state directory, so a server given one and a command given none wrote the same folder with no lock between them. The state directory keeps the backups and the rooms. A `.boards.lock` left in a folder by an earlier version is not used and can be deleted.

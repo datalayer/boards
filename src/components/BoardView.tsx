@@ -34,7 +34,7 @@ import { COLUMN_NAME_MAX, TITLE_MAX, columnIdFor, newCardId, newCommentId, now }
 import type { CardSpec, ColumnSpec } from '../types';
 import { BoardColumn } from './BoardColumn';
 import { CardDialog } from './CardDialog';
-import { indexAt, keyFocus, keyMove, middlesOf, type Dragged, type DropPlace } from './drop';
+import { indexAt, keyFocus, keyMove, middlesOf, nearestAt, type Dragged, type DropPlace } from './drop';
 
 const CARD_TYPE = 'application/x-datalayer-board-card';
 const COLUMN_TYPE = 'application/x-datalayer-board-column';
@@ -128,32 +128,33 @@ export const BoardView = ({ session, author = 'Me', openCard, onOpenCard, header
     setDragged(what);
   }, []);
 
-  const overCards = useCallback((column: string, event: DragEvent<HTMLElement>): void => {
-    const what = latest.current.dragged;
-    if (what?.kind !== 'card') {
-      return;
+  // A card lands in the column under the pointer, or the nearest one, over the whole height of the board:
+  // the column's name, the place to add a card and the ground below are as good as its cards.
+  const placeOf = (what: Dragged, board: Element, event: DragEvent<HTMLElement>): DropPlace | undefined => {
+    if (what.kind === 'column') {
+      return { index: indexAt(middlesOf(board, '[data-board-column]', what.id, 'x'), event.clientX) };
     }
-    event.preventDefault();
-    event.stopPropagation();
-    event.dataTransfer.dropEffect = 'move';
-    const index = indexAt(middlesOf(event.currentTarget, '[data-board-card]', what.id, 'y'), event.clientY);
-    const was = latest.current.drop;
-    if (!was || was.column !== column || was.index !== index) {
-      setDrop({ column, index });
-    }
-  }, []);
+    const held = [...board.querySelectorAll('[data-board-column]')];
+    const spans = held.map(each => {
+      const box = each.getBoundingClientRect();
+      return { start: box.left, end: box.right };
+    });
+    const over = held[nearestAt(spans, event.clientX)];
+    const column = over?.getAttribute('data-board-id');
+    return column ? { column, index: indexAt(middlesOf(over, '[data-board-card]', what.id, 'y'), event.clientY) } : undefined;
+  };
 
-  const overColumns = (event: DragEvent<HTMLElement>): void => {
+  const overBoard = (event: DragEvent<HTMLElement>): void => {
     const what = latest.current.dragged;
-    if (what?.kind !== 'column') {
+    const place = what && placeOf(what, event.currentTarget, event);
+    if (!place) {
       return;
     }
     event.preventDefault();
     event.dataTransfer.dropEffect = 'move';
-    const index = indexAt(middlesOf(event.currentTarget, '[data-board-column]', what.id, 'x'), event.clientX);
     const was = latest.current.drop;
-    if (!was || was.column !== undefined || was.index !== index) {
-      setDrop({ index });
+    if (!was || was.column !== place.column || was.index !== place.index) {
+      setDrop(place);
     }
   };
 
@@ -326,7 +327,7 @@ export const BoardView = ({ session, author = 'Me', openCard, onOpenCard, header
           minHeight={0}
           overflowX="auto"
           data-board-columns=""
-          onDragOver={overColumns}
+          onDragOver={overBoard}
           onDrop={dropped}
         >
           {columns.map((column, at) => (
@@ -348,8 +349,6 @@ export const BoardView = ({ session, author = 'Me', openCard, onOpenCard, header
                 onDelete={deleteColumn}
                 onDragStart={startDrag}
                 onDragEnd={endDrag}
-                onDragOverCards={overCards}
-                onDrop={dropped}
                 onCardKeyDown={cardKey}
               />
             </Box>
